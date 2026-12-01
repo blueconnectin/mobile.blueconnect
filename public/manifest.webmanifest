@@ -1,0 +1,24 @@
+{
+  "name": "MOBILE BLUECONNECT",
+  "short_name": "Blueconnect",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8f7fc",
+  "theme_color": "#f6f3ff",
+  "icons": [
+    {
+      "src": "/icons/mobile-logo.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
