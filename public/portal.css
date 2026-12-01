@@ -6,4 +6,14 @@
 
 
 
-.apps{animation:menu-appear 650ms ease-out both}@keyframes menu-appear{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.apps{animation:none}}
+.portal>header{animation:header-enter 760ms cubic-bezier(.22,.61,.36,1) both}
+.apps>.app{animation:app-enter 620ms cubic-bezier(.22,.61,.36,1) both;animation-delay:440ms}
+.apps>.app:nth-child(2){animation-delay:500ms}
+.apps>.app:nth-child(3){animation-delay:560ms}
+.apps>.app:nth-child(4){animation-delay:620ms}
+.apps>.app:nth-child(5){animation-delay:680ms}
+.apps>.app:nth-child(6){animation-delay:740ms}
+@keyframes header-enter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes app-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.portal>header,.apps>.app{animation:none}}
+
