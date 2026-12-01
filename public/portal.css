@@ -4,4 +4,6 @@
 
 
 
-html.launch-pending .portal>header{position:fixed;top:50%;left:0;width:100%;padding:0 18px;margin:0;transform:translateY(-50%)}html.launch-pending .apps{visibility:hidden}
+
+
+.apps{animation:menu-appear 650ms ease-out both}@keyframes menu-appear{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.apps{animation:none}}
