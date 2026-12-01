@@ -1,3 +1,4 @@
+import { projectGateway } from './project-gateway.js';
 import { adminApi, isPortalAdmin, databaseMember } from './admin-api.js';
 // Cloudflare Pages advanced-mode Worker. Configuration stays in server bindings.
 const PROJECT_ID = 'blue-connect-mobile';
@@ -68,6 +69,7 @@ function json(value, status = 200) {
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  if (url.pathname === '/project' || url.pathname.startsWith('/project/')) return projectGateway(request);
   if (url.pathname === '/api/me' || url.pathname === '/api/project/identity' || url.pathname.startsWith('/api/admin/')) {
     if (!url.pathname.startsWith('/api/admin/') && request.method !== 'GET') return json({ error: 'METHOD_NOT_ALLOWED' }, 405);
     const authorization = request.headers.get('Authorization') || '';
@@ -89,3 +91,4 @@ export async function handle(request, env, verifier = verifyToken) {
   return env.ASSETS.fetch(request);
 }
 export default { fetch(request, env) { return handle(request, env); } };
+
