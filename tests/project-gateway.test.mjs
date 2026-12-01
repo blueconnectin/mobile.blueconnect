@@ -9,7 +9,7 @@ test('pilot canonical URL and fixed resource mapping',async()=>{
 });
 test('HTML assets stay in project prefix while Mobile owns installation',()=>{
  const text=rewriteProjectText('<html><head><base target="_top"><script src="/native-assets/abcd.js"></script><script src="/pwa.js" defer></script><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icons/favicon.png"></head><body><img src="/Project_logo.png"></body></html>','html');
- assert.match(text,/src="\/project\/native-assets\/abcd.js"/);assert.match(text,/href="\/manifest.webmanifest"/);assert.match(text,/href="\/project\/icons\/favicon.png"/);assert.doesNotMatch(text,/pwa.js/);assert.match(text,/href="\/"/);
+ assert.match(text,/src="\/project\/native-assets\/abcd.js"/);assert.match(text,/href="\/manifest.webmanifest"/);assert.match(text,/href="\/project\/icons\/favicon.png"/);assert.doesNotMatch(text,/pwa.js/);assert.doesNotMatch(text,/Portal Mobile|← Mobile Blueconnect/);
 });
 test('RPC verifies browser origin and forwards session body only to fixed Project endpoint',async()=>{
  let count=0;const rpc=async(url,init)=>{count++;assert.equal(url,'https://project.blueconnect.id/api/rpc');assert.equal(init.headers.get('Origin'),'https://project.blueconnect.id');assert.equal(init.headers.get('Authorization'),null);assert.equal(await new Response(init.body).text(),'{"method":"checkSession"}');return Response.json({ok:true,result:{success:false}})};

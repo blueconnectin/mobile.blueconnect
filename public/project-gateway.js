@@ -14,8 +14,6 @@ export function rewriteProjectText(text, kind) {
     text = text.replace(/<script\b[^>]*\bsrc=["']\/pwa\.js["'][^>]*>\s*<\/script>/gi, '');
     text = text.replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>/gi, '<link rel="manifest" href="/manifest.webmanifest">');
     text = text.replace(/(<meta\b[^>]*name=["']apple-mobile-web-app-title["'][^>]*content=)["'][^"']*["']/gi, '$1"MOBILE BLUECONNECT"');
-    // Return link without a fixed overlay covering Project controls.
-    text = text.replace(/(<body\b[^>]*>)/i, '$1<nav aria-label="Portal Mobile" style="position:relative;z-index:1;padding:10px 16px;background:#f4f1ff;font:13px system-ui;color:#4338ca"><a href="/" style="color:inherit;text-decoration:none">← Mobile Blueconnect</a></nav>');
   }
   return text;
 }
