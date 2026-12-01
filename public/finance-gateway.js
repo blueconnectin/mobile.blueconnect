@@ -1,8 +1,17 @@
-// Fixed Finance origin. Finance's Firebase identity and admin checks remain authoritative.
+// Fixed Finance origin. Native Finance accounts remain owned by the Finance backend.
 const UPSTREAM='https://finance.blueconnect.id';
 const PREFIX='/finance';
 const STATIC=new Set(['/','/index.html','/app.js','/styles.css','/icons/finance-logo.webp','/icons/favicon.png','/icons/apple-touch-icon.png']);
-const CSP="default-src 'self'; script-src 'self' https://www.gstatic.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://blue-connect-mobile.firebaseapp.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'";
+const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'";
+const COOKIE='__Secure-mobile_finance_session';
+export function financeRequestCookie(header=''){
+ const parts=header.split(';').map(v=>v.trim()).filter(v=>v.startsWith(COOKIE+'='));if(parts.length!==1)return '';
+ const token=parts[0].slice(COOKIE.length+1);return /^[a-f0-9]{64}$/.test(token)?'__Host-finance_session='+token:'';
+}
+export function financeResponseCookie(raw){
+ const match=String(raw||'').match(/^__Host-finance_session=([a-f0-9]*)(?:;|$)/);if(!match||match[1]&&!/^[a-f0-9]{64}$/.test(match[1]))return null;
+ const age=String(raw).match(/;\s*Max-Age=(-?\d+)/i)?.[1]||'28800';return COOKIE+'='+match[1]+'; Path=/finance/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
+}
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export function rewriteFinance(text,path){
  if(path==='/'||path==='/index.html')return text.replace(/(["'])\/icons\//g,'$1/finance/icons/').replace('class="brand" href="/"','class="brand" href="/finance/"').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>');
@@ -18,14 +27,13 @@ export async function financeGateway(request,fetchUpstream=fetch){
  if(!api&&!STATIC.has(path))return error('Halaman Finance tidak tersedia.',404);
  if(api?request.method!=='POST':!['GET','HEAD'].includes(request.method))return error('Metode tidak didukung.',405);
  const headers=new Headers();let body;
+ const cookie=financeRequestCookie(request.headers.get('Cookie')||'');if(cookie)headers.set('Cookie',cookie);
  if(api){
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('Asal permintaan ditolak.',403);
   if(!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return error('Gunakan data JSON.',415);
-  const bearer=request.headers.get('Authorization')||'';
-  if(!/^Bearer [A-Za-z0-9._-]+$/.test(bearer)||bearer.length>16007)return error('UNAUTHENTICATED',401);
   if(Number(request.headers.get('Content-Length'))>65536)return error('Data terlalu besar.',413);
   body=await request.text();if(new TextEncoder().encode(body).length>65536)return error('Data terlalu besar.',413);
-  headers.set('Authorization',bearer);headers.set('Content-Type','application/json');headers.set('Origin',UPSTREAM);
+  headers.set('Content-Type','application/json');headers.set('Origin',UPSTREAM);
  }
  const target=new URL(path,UPSTREAM);target.search=url.search;
  let response;try{response=await fetchUpstream(target.href,{method:request.method,headers,body,redirect:'manual',signal:AbortSignal.timeout(40000)});}catch{return error('Koneksi Finance belum terkonfirmasi. Periksa riwayat sebelum mengulang penyimpanan.',503);}
@@ -34,7 +42,10 @@ export async function financeGateway(request,fetchUpstream=fetch){
  const type=response.headers.get('Content-Type')||'application/octet-stream';
  if(api&&!type.includes('application/json'))return error('Respons Finance tidak dapat dibaca.',502);
  const output=new Headers({'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':CSP,'X-Frame-Options':'DENY'});
+ const cookies=typeof response.headers.getSetCookie==='function'?response.headers.getSetCookie():[response.headers.get('Set-Cookie')];
+ for(const raw of cookies){const value=financeResponseCookie(raw);if(value)output.append('Set-Cookie',value);}
  let result=request.method==='HEAD'?null:response.body;
  if(request.method!=='HEAD'&&(type.includes('text/html')||path==='/app.js'))result=rewriteFinance(await response.text(),path);
  return new Response(result,{status:response.status,headers:output});
 }
+
