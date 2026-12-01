@@ -10,6 +10,9 @@ export function rewriteProjectText(text, kind) {
   text = text.replace(/(["'`(])\/(?!\/)(native-assets\/|icons\/|Project_logo\.png|project-logo-mark\.png|api\/rpc|api\/status|legacy|offline\.html)/g, '$1/project/$2');
   text = text.replaceAll('STARLITE_SESSION_TOKEN', 'MOBILE_PROJECT_SESSION_TOKEN');
   if (kind === 'html') {
+    // Suppress only the introductory status; preserve loader nodes and startup error recovery.
+    text = text.replace(/<div\b[^>]*class=["']initialLoaderStatus["'][^>]*>[\s\S]*?<\/div>\s*<\/div>/i, '<div class="initialLoaderStatus" hidden aria-hidden="true"></div>');
+    text = text.replace(/<\/head>/i, '<style id="mobile-project-startup">#projectTheme #initialLoader{background:transparent!important;pointer-events:none}#projectTheme #initialLoader .initialLoaderStatus{display:none!important}#projectTheme #initialLoader .initialLoaderBox{background:transparent!important;border:0!important;box-shadow:none!important}#projectTheme #initialBootFailure:not(.hidden){pointer-events:auto;padding:24px;background:#fff;border:1px solid #d7e2f0;border-radius:16px}</style></head>');
     // The enclosing PWA owns installation and service-worker scope.
     text = text.replace(/<script\b[^>]*\bsrc=["']\/pwa\.js["'][^>]*>\s*<\/script>/gi, '');
     text = text.replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>/gi, '<link rel="manifest" href="/manifest.webmanifest">');

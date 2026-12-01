@@ -23,3 +23,12 @@ test('worker, SSO, traversal, unexpected routes and external redirects fail clos
  }
  const r=await projectGateway(new Request(base+'/project/'),async()=>new Response(null,{status:302,headers:{Location:'https://evil.example/'}}));assert.equal(r.status,502);
 });
+
+test('Project opening status disappears but startup failure recovery remains',()=>{
+ const html='<html><head></head><body id="projectTheme"><div id="initialLoader"><div class="initialLoaderBox"><div class="initialLoaderStatus" role="status"><span class="loaderSpinner"></span><div><strong>Menyiapkan Portal Projek</strong><p>Memeriksa sesi Anda...</p></div></div><div id="initialBootFailure" class="initialBootFailure hidden"><span id="initialBootFailureDetail">Error</span><button onclick="location.reload()">Muat ulang</button></div></div></div><section id="loginView"></section></body></html>';
+ const result=rewriteProjectText(html,'html');
+ assert.doesNotMatch(result,/Menyiapkan Portal Projek|Memeriksa sesi Anda/);
+ assert.match(result,/id="initialBootFailure"/);assert.match(result,/id="initialBootFailureDetail"/);
+ assert.match(result,/onclick="location.reload\(\)"/);
+ assert.match(result,/id="loginView"/);assert.match(result,/mobile-project-startup/);
+});
