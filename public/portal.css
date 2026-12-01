@@ -2,4 +2,6 @@
 
 .portal>header{position:relative;z-index:2;transform-origin:center center}.brand{text-transform:none}
 
-html.launch-pending .portal{visibility:hidden;animation:launch-failsafe 0s 4s forwards}@keyframes launch-failsafe{to{visibility:visible}}
+
+
+html.launch-pending .portal>header{position:fixed;top:50%;left:0;width:100%;padding:0 18px;margin:0;transform:translateY(-50%)}html.launch-pending .apps{visibility:hidden}

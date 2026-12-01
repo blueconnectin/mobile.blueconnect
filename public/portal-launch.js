@@ -1,4 +1,4 @@
-// Prepare the image and initial transform before revealing the single live header.
+// A CSS-first opening and one live logo: image readiness never skips a cold launch.
 (() => {
   const root = document.documentElement;
   const header = document.querySelector('.portal > header');
@@ -9,49 +9,49 @@
   if (!header || !apps || !logo || navigation?.type === 'back_forward' ||
       matchMedia('(prefers-reduced-motion: reduce)').matches || !header.animate) { revealPage(); return; }
   try { if (document.referrer && new URL(document.referrer).origin === location.origin) { revealPage(); return; } } catch {}
-  let ended = false, readyTimer;
+  let ended = false, visibilityResolve;
   const animations = [];
   const initialWidth = innerWidth;
   const onResize = () => { if (Math.abs(innerWidth - initialWidth) > 2) finish(); };
+  const onVisibility = () => { if (!document.hidden && visibilityResolve) { visibilityResolve(); visibilityResolve = null; } };
   const finish = () => {
     if (ended) return;
-    ended = true;
-    clearTimeout(watchdog); clearTimeout(readyTimer);
+    ended = true; clearTimeout(watchdog);
     animations.forEach(animation => animation.cancel());
     apps.style.removeProperty('visibility');
     header.style.removeProperty('will-change');
-    apps.inert = false;
-    revealPage();
+    apps.inert = false; revealPage();
     window.removeEventListener('resize', onResize);
     window.removeEventListener('pagehide', finish);
+    document.removeEventListener('visibilitychange', onVisibility);
+    if (visibilityResolve) visibilityResolve();
   };
-  const watchdog = setTimeout(finish, 5500);
+  const watchdog = setTimeout(finish, 15000);
   window.addEventListener('resize', onResize);
   window.addEventListener('pagehide', finish, { once: true });
+  document.addEventListener('visibilitychange', onVisibility);
   apps.style.visibility = 'hidden'; apps.inert = true;
-  const open = async () => {
+  (async () => {
     try {
-      const ready = await Promise.race([
-        logo.decode().then(() => true, () => false),
-        new Promise(resolve => { readyTimer = setTimeout(() => resolve(false), 1500); })
-      ]);
-      clearTimeout(readyTimer);
-      if (ended) return;
-      if (!ready || document.hidden) { finish(); return; }
-      // Defer geometry until loaded images/fonts have settled; CSS kept the final header off-screen.
+      // First installation can be slower than 1.5 seconds. Wait rather than skipping motion.
+      await logo.decode();
       await document.fonts.ready;
+      if (document.hidden) await new Promise(resolve => { visibilityResolve = resolve; });
       if (ended) return;
-      const box = header.getBoundingClientRect();
-      const x = innerWidth / 2 - (box.left + box.width / 2);
-      const y = innerHeight / 2 - (box.top + box.height / 2);
+      await new Promise(resolve => requestAnimationFrame(resolve));
+      if (ended) return;
+      const initial = header.getBoundingClientRect();
+      // All of this happens before paint: measure normal layout then apply its inverse.
+      revealPage();
+      const target = header.getBoundingClientRect();
+      const x = initial.left + initial.width / 2 - (target.left + target.width / 2);
+      const y = initial.top + initial.height / 2 - (target.top + target.height / 2);
       header.style.willChange = 'transform';
       const movement = header.animate([
-        { transform: `translate(${x}px, ${y}px) scale(1.3)` },
-        { transform: 'translate(0, 0) scale(1)' }
-      ], { duration: 1400, delay: 400, easing: 'cubic-bezier(.45,0,.18,1)', fill: 'both' });
+        { transform: `translate(${x}px, ${y}px)` },
+        { transform: 'translate(0, 0)' }
+      ], { duration: 1400, delay: 500, easing: 'cubic-bezier(.45,0,.18,1)', fill: 'both' });
       animations.push(movement);
-      // The filled animation is in place before removing the initial visibility guard.
-      revealPage();
       await movement.finished;
       if (ended) return;
       const reveal = [...apps.children].map((tile, index) => tile.animate([
@@ -63,6 +63,5 @@
       await Promise.all(reveal.map(animation => animation.finished));
       finish();
     } catch { finish(); }
-  };
-  open();
+  })();
 })();
