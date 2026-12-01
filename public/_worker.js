@@ -1,3 +1,4 @@
+import { financeGateway } from './finance-gateway.js';
 import { invoiceGateway } from './invoice-gateway.js';
 import { projectGateway } from './project-gateway.js';
 import { adminApi, isPortalAdmin, databaseMember } from './admin-api.js';
@@ -70,6 +71,7 @@ function json(value, status = 200) {
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  if (url.pathname === '/finance' || url.pathname.startsWith('/finance/')) return financeGateway(request);
   if (url.pathname === '/invoice' || url.pathname.startsWith('/invoice/')) return invoiceGateway(request);
   if (url.pathname === '/project' || url.pathname.startsWith('/project/')) return projectGateway(request);
   if (url.pathname === '/api/me' || url.pathname === '/api/project/identity' || url.pathname.startsWith('/api/admin/')) {
@@ -93,4 +95,5 @@ export async function handle(request, env, verifier = verifyToken) {
   return env.ASSETS.fetch(request);
 }
 export default { fetch(request, env) { return handle(request, env); } };
+
 
