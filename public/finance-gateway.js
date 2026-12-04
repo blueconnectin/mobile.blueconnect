@@ -1,7 +1,7 @@
 // Fixed Finance origin. Native Finance accounts remain owned by the Finance backend.
 const UPSTREAM='https://finance.blueconnect.id';
 const PREFIX='/finance';
-const STATIC=new Set(['/','/index.html','/app.js','/styles.css','/icons/finance-logo.webp','/icons/favicon.png','/icons/apple-touch-icon.png']);
+const STATIC=new Set(['/','/index.html','/app.js','/styles.css','/reports.js','/vendor/jspdf.umd.min.js','/icons/finance-logo.webp','/icons/favicon.png','/icons/apple-touch-icon.png']);
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'";
 const COOKIE='__Secure-mobile_finance_session';
 export function financeRequestCookie(header=''){

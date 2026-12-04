@@ -25,3 +25,11 @@ test('redirects and unavailable origins cannot escape PWA or disguise API failur
 });
 
 test('Finance cookies have an isolated path, preserve deletion and cannot leak other sessions',()=>{const token='a'.repeat(64);assert.equal(financeRequestCookie('portal=secret; __Secure-mobile_finance_session='+token),'__Host-finance_session='+token);assert.equal(financeRequestCookie('__Host-finance_session='+token),'');assert.match(financeResponseCookie('__Host-finance_session='+token+'; Max-Age=28800'),/Path=\/finance\/; HttpOnly; Secure/);assert.match(financeResponseCookie('__Host-finance_session=; Max-Age=0'),/Max-Age=0/);assert.equal(financeResponseCookie('__Host-invoice_session=other'),null);});
+
+test('report scripts use fixed Finance assets within Mobile scope',async()=>{
+ for(const path of ['/reports.js','/vendor/jspdf.umd.min.js']){
+  const response=await financeGateway(new Request(base+'/finance'+path),async url=>{assert.equal(url,'https://finance.blueconnect.id'+path);return new Response('/* script */',{headers:{'Content-Type':'application/javascript'}})});
+  assert.equal(response.status,200);assert.equal(response.headers.get('Content-Security-Policy').includes("script-src 'self'"),true);
+ }
+ const denied=await financeGateway(new Request(base+'/finance/vendor/arbitrary.js'),()=>{throw Error('must not fetch')});assert.equal(denied.status,404);
+});
