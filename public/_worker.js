@@ -1,3 +1,4 @@
+import { gudangGateway } from './gudang-gateway.js';
 import { financeGateway } from './finance-gateway.js';
 import { invoiceGateway } from './invoice-gateway.js';
 import { projectGateway } from './project-gateway.js';
@@ -71,6 +72,7 @@ function json(value, status = 200) {
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  if (url.pathname === '/gudang' || url.pathname.startsWith('/gudang/')) return gudangGateway(request);
   if (url.pathname === '/finance' || url.pathname.startsWith('/finance/')) return financeGateway(request);
   if (url.pathname === '/invoice' || url.pathname.startsWith('/invoice/')) return invoiceGateway(request);
   if (url.pathname === '/project' || url.pathname.startsWith('/project/')) return projectGateway(request);
