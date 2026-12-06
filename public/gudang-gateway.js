@@ -17,7 +17,7 @@ export function rewriteGudang(text,path){
  if(path==='/'||path==='/index.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
  return text;
 }
-function unavailablePage(){return new Response('<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blueconnect Gudang</title><body><main style="max-width:440px;margin:15vh auto;padding:24px;font:16px/1.7 Arial;color:#642d10"><h1>Gudang &amp; Material</h1><p>Aplikasi belum dapat dibuka. Hubungi administrator atau coba beberapa saat lagi.</p><a href="/" style="color:#b65c1a">Kembali ke Blueconnect Mobile</a></main></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':CSP}});}
+function unavailablePage(){return new Response('<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blueconnect Gudang</title><body><main style="max-width:440px;margin:15vh auto;padding:24px;font:16px/1.7 Arial;color:#642d10"><h1>Gudang &amp; Material</h1><p>Aplikasi belum dapat dibuka. Hubungi administrator atau coba beberapa saat lagi.</p><a href="/" style="color:#b65c1a">Kembali ke BCI mobile</a></main></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':CSP}});}
 export async function gudangGateway(request,fetchUpstream=fetch){
  const url=new URL(request.url);
  if(url.pathname===PREFIX)return Response.redirect(url.origin+PREFIX+'/'+url.search,307);

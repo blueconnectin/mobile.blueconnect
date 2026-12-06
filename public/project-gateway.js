@@ -16,7 +16,7 @@ export function rewriteProjectText(text, kind) {
     // The enclosing PWA owns installation and service-worker scope.
     text = text.replace(/<script\b[^>]*\bsrc=["']\/pwa\.js["'][^>]*>\s*<\/script>/gi, '');
     text = text.replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>/gi, '<link rel="manifest" href="/manifest.webmanifest">');
-    text = text.replace(/(<meta\b[^>]*name=["']apple-mobile-web-app-title["'][^>]*content=)["'][^"']*["']/gi, '$1"MOBILE BLUECONNECT"');
+    text = text.replace(/(<meta\b[^>]*name=["']apple-mobile-web-app-title["'][^>]*content=)["'][^"']*["']/gi, '$1"BCI mobile"');
   }
   return text;
 }
