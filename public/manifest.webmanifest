@@ -1,6 +1,6 @@
 {
-  "name": "BCI mobile",
-  "short_name": "BCI mobile",
+  "name": "BCI Mobile",
+  "short_name": "BCI Mobile",
   "id": "/",
   "start_url": "/",
   "scope": "/",
@@ -9,16 +9,22 @@
   "theme_color": "#f6f3ff",
   "icons": [
     {
-      "src": "/icons/mobile-logo.webp",
-      "sizes": "512x512",
-      "type": "image/webp",
+      "src": "/icons/bci-icon-192-v2.png",
+      "sizes": "192x192",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "/icons/bci-icon-512-v2.png",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/icons/bci-maskable-v2.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
