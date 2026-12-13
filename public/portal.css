@@ -17,3 +17,5 @@
 @keyframes app-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.portal>header,.apps>.app{animation:none}}
 
+
+.apps>.app:nth-child(7){animation-delay:800ms}.apps>.app:nth-child(8){animation-delay:860ms}.apps>.app:nth-child(9){animation-delay:920ms}.apps>.app:nth-child(10){animation-delay:980ms}
