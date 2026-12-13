@@ -1,3 +1,4 @@
+import {applyAppBranding} from './app-branding.js';
 // Fixed Finance origin. Native Finance accounts remain owned by the Finance backend.
 const UPSTREAM='https://finance.blueconnect.id';
 const PREFIX='/finance';
@@ -14,7 +15,7 @@ export function financeResponseCookie(raw){
 }
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export function rewriteFinance(text,path){
- if(path==='/'||path==='/index.html')return text.replace(/(["'])\/icons\//g,'$1/finance/icons/').replace('class="brand" href="/"','class="brand" href="/finance/"').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>');
+ if(path==='/'||path==='/index.html')return applyAppBranding(text.replace(/(["'])\/icons\//g,'$1/finance/icons/').replace('class="brand" href="/"','class="brand" href="/finance/"').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"></head>'),'finance');
  if(path==='/app.js')return text.replace("fetch('/api/finance'","fetch('/finance/api/finance'");
  return text;
 }

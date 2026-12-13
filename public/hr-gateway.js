@@ -1,3 +1,4 @@
+import {applyAppBranding} from './app-branding.js';
 // Fixed HR origin. Native HR accounts remain owned by the HR backend.
 const UPSTREAM='https://hr.blueconnect.id';
 const PREFIX='/hr';
@@ -14,6 +15,7 @@ export function hrResponseCookie(raw){
 }
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export function rewriteHR(text,path){
+ text=applyAppBranding(text,'hr');
  if(path==='/'||path==='/index.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
  return text;
 }

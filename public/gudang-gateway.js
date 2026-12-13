@@ -1,3 +1,4 @@
+import {applyAppBranding} from './app-branding.js';
 // Fixed Gudang origin. Native Gudang accounts remain owned by the Gudang backend.
 const UPSTREAM='https://gudang.blueconnect.id';
 const PREFIX='/gudang';
@@ -14,6 +15,7 @@ export function gudangResponseCookie(raw){
 }
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export function rewriteGudang(text,path){
+ text=applyAppBranding(text,'gudang');
  if(path==='/'||path==='/index.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
  return text;
 }

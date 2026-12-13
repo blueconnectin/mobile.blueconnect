@@ -1,3 +1,4 @@
+import {applyAppBranding} from './app-branding.js';
 // Project pilot stays within the Mobile PWA scope. Upstream is fixed, never user-supplied.
 const ORIGIN = 'https://project.blueconnect.id';
 const PREFIX = '/project';
@@ -18,7 +19,7 @@ export function rewriteProjectText(text, kind) {
     text = text.replace(/<link\b[^>]*\brel=["']manifest["'][^>]*>/gi, '<link rel="manifest" href="/manifest.webmanifest">');
     text = text.replace(/(<meta\b[^>]*name=["']apple-mobile-web-app-title["'][^>]*content=)["'][^"']*["']/gi, '$1"BCI Mobile"');
   }
-  return text;
+  return applyAppBranding(text,'project');
 }
 export async function projectGateway(request, fetchUpstream = fetch) {
   const url = new URL(request.url);

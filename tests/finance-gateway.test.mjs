@@ -4,7 +4,7 @@ import {financeGateway,rewriteFinance,financeRequestCookie,financeResponseCookie
 const base='https://mobile.blueconnect.id';
 test('Finance stays inside Mobile scope and rewrites its own assets and API',async()=>{
  let response=await financeGateway(new Request(base+'/finance'));assert.equal(response.headers.get('location'),base+'/finance/');
- const html=rewriteFinance('<head></head><img src="/icons/finance-logo.webp"><a class="brand" href="/">','/');assert.match(html,/\/finance\/icons/);assert.match(html,/href="\/finance\/"/);assert.match(html,/manifest.webmanifest/);
+ const html=rewriteFinance('<head></head><img src="/icons/finance-logo.webp"><a class="brand" href="/">','/');assert.match(html,/\/icons\/apps\/finance-v1\.webp/);assert.match(html,/href="\/finance\/"/);assert.match(html,/manifest.webmanifest/);
  assert.equal(rewriteFinance("fetch('/api/finance',{})",'/app.js'),"fetch('/finance/api/finance',{})");
 });
 test('only fixed allowed Finance routes can be reached',async()=>{

@@ -1,3 +1,4 @@
+import {applyAppBranding} from './app-branding.js';
 // Fixed Administrasi origin. Native Administrasi accounts remain owned by the Administrasi backend.
 const UPSTREAM='https://administrasi.blueconnect.id';
 const PREFIX='/administrasi';
@@ -14,6 +15,7 @@ export function administrasiResponseCookie(raw){
 }
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
 export function rewriteAdministrasi(text,path){
+ text=applyAppBranding(text,'administrasi');
  if(path==='/'||path==='/index.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
  return text;
 }
