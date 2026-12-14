@@ -20,4 +20,6 @@
 
 .apps>.app:nth-child(7){animation-delay:800ms}.apps>.app:nth-child(8){animation-delay:860ms}.apps>.app:nth-child(9){animation-delay:920ms}.apps>.app:nth-child(10){animation-delay:980ms}
 
-.mobile-wordmark{display:block;width:min(300px,76vw);height:auto;object-fit:contain}.portal>header .brand{margin:0}
+.mobile-app-logo{display:block;width:120px;height:120px;object-fit:contain}.portal>header .brand{margin:0}
+
+@media(max-width:400px){.mobile-app-logo{width:104px;height:104px}}
