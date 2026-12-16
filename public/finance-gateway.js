@@ -21,7 +21,7 @@ export function rewriteFinance(text,path){
 }
 async function financeReadBody(request){
  const reader=request.body?.getReader();if(!reader)return '';const decoder=new TextDecoder();let text='',bytes=0;
- try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>3*1024*1024){await reader.cancel();throw Error('TOO_LARGE')}text+=decoder.decode(value,{stream:true});}return text+decoder.decode();}finally{reader.releaseLock()}
+ try{while(true){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>8*1024*1024){await reader.cancel();throw Error('TOO_LARGE')}text+=decoder.decode(value,{stream:true});}return text+decoder.decode();}finally{reader.releaseLock()}
 }
 export async function financeGateway(request,fetchUpstream=fetch){
  const url=new URL(request.url);
@@ -36,7 +36,7 @@ export async function financeGateway(request,fetchUpstream=fetch){
  if(api){
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('Asal permintaan ditolak.',403);
   if(!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return error('Gunakan data JSON.',415);
-  if(Number(request.headers.get('Content-Length'))>3*1024*1024)return error('Data terlalu besar.',413);
+  if(Number(request.headers.get('Content-Length'))>8*1024*1024)return error('Data terlalu besar.',413);
   try{body=await financeReadBody(request);}catch{return error('Data terlalu besar.',413);}
   if(new TextEncoder().encode(body).length>65536){let payload;try{payload=JSON.parse(body);}catch{return error('Data terlalu besar.',413);}if(payload.action!=='createInvoice'||!payload.record?.documentFile)return error('Data terlalu besar.',413);}
   headers.set('Content-Type','application/json');headers.set('Origin',UPSTREAM);
