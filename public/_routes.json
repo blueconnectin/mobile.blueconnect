@@ -1,1 +1,1 @@
-{"version": 1, "include": ["/api/*", "/project", "/project/*", "/invoice", "/invoice/*", "/finance", "/finance/*", "/gudang", "/gudang/*", "/hr", "/hr/*", "/administrasi", "/administrasi/*"], "exclude": []}
+{"version": 1, "include": ["/api/*", "/project", "/project/*", "/invoice", "/invoice/*", "/finance", "/finance/*", "/gudang", "/gudang/*", "/hr", "/hr/*", "/administrasi", "/administrasi/*", "/followup", "/followup/*"], "exclude": []}

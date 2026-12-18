@@ -1,3 +1,4 @@
+import {followupGateway} from './followup-gateway.js';
 import { administrasiGateway } from './administrasi-gateway.js';
 import { hrGateway } from './hr-gateway.js';
 import { gudangGateway } from './gudang-gateway.js';
@@ -74,6 +75,7 @@ function json(value, status = 200) {
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  if (url.pathname === '/followup' || url.pathname.startsWith('/followup/')) return followupGateway(request);
   if (url.pathname === '/administrasi' || url.pathname.startsWith('/administrasi/')) return administrasiGateway(request);
   if (url.pathname === '/hr' || url.pathname.startsWith('/hr/')) return hrGateway(request);
   if (url.pathname === '/gudang' || url.pathname.startsWith('/gudang/')) return gudangGateway(request);
