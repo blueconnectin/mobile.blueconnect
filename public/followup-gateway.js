@@ -5,7 +5,7 @@ const STATIC=new Map(Object.entries({'/':'text/html','/index.html':'text/html','
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'";
 function fail(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store'}});}
 export function rewriteFollowup(text,path){
- if(path==='/'||path==='/index.html'||path==='/perangkat.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><script defer src="/followup-migration.js"></script></head>').replace('<body>','<body><nav aria-label="BCI Mobile"><a href="/">← BCI Mobile</a></nav>');
+ if(path==='/'||path==='/index.html'||path==='/perangkat.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"').replace('</head>','<link rel="manifest" href="/manifest.webmanifest"><script defer src="/followup-migration.js"></script></head>');
  if(path==='/sync.js')return text.replace(/const syncEndpoint = supabaseProjectUrl[\s\S]*?: '';/,"const syncEndpoint = location.origin + '/followup/api/sync';");
  if(path==='/app.js')return text.replace("const storageKey = 'starlite-follow-up-v1';","const storageKey = 'bci-mobile-followup-v1';");
  return text;

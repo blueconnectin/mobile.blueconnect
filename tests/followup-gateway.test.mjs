@@ -21,8 +21,12 @@ test('cross-site mutations, unsupported methods, oversized streams and redirects
  assert.equal((await followupGateway(new Request(base+'/followup/api/sync/state',{method:'PATCH',headers:{Origin:base,'Content-Type':'application/json'},body:'x'.repeat(4*1024*1024+1)}),forbidden)).status,413);
  assert.equal((await followupGateway(new Request(base+'/followup/api/sync/state'),async()=>Response.redirect('https://other.test'))).status,502);
 });
-test('sync rewrite changes endpoint only and HTML returns to Mobile',()=>{
+test('sync rewrite changes endpoint only and HTML keeps migration without a back button',()=>{
  const source="const syncEndpoint = supabaseProjectUrl\n ? new URL('/functions/v1/followup-sync', supabaseProjectUrl).href\n : '';\nlet connection = {token: '', pending: []};";
  assert.equal(rewriteFollowup(source,'/sync.js'),"const syncEndpoint = location.origin + '/followup/api/sync';\nlet connection = {token: '', pending: []};");
- assert.match(rewriteFollowup('<head></head><body>','/'),/href="\/">← BCI Mobile/);
+ for(const path of ['/','/index.html','/perangkat.html']){
+  const html=rewriteFollowup('<head></head><body>',path);
+  assert.doesNotMatch(html,/← BCI Mobile|<nav/);
+  assert.match(html,/followup-migration\.js/);
+ }
 });

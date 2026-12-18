@@ -6,7 +6,7 @@ if (location.pathname === '/followup/' || location.pathname === '/followup/index
  const message=document.createElement('p');
  const button=document.createElement('button');button.type='button';button.textContent='Pindahkan data perangkat lama';
  message.textContent='Pernah memakai Follow Up di alamat lama? Pindahkan data dari browser yang sama, atau hubungkan akses tim melalui menu sinkronisasi.';
- section.append(message,button);document.querySelector('nav').after(section);
+ section.append(message,button);document.body.prepend(section);
  let popup=null,nonce='',timer;
  function stop(){clearTimeout(timer);nonce='';button.disabled=false;}
  button.addEventListener('click',()=>{
