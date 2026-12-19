@@ -1,5 +1,5 @@
 // Pin the reviewed Follow Up release; only its allowlisted public assets are served.
-const SOURCE='https://raw.githubusercontent.com/blueconnectin/FollowupBCI/5105c36bc0ac0ed65403779f40be493a495666d4/';
+const SOURCE='https://raw.githubusercontent.com/blueconnectin/FollowupBCI/3436c79582d8c668e9207ad55a43a3066501e0e5/';
 const API='https://hkcripmvqnkxuzyimvvh.supabase.co/functions/v1/followup-sync';
 const STATIC=new Map(Object.entries({'/':'text/html','/index.html':'text/html','/perangkat.html':'text/html','/style.css':'text/css','/app.js':'application/javascript','/sync.js':'application/javascript','/sync-config.js':'application/javascript','/perangkat.js':'application/javascript','/billing.js':'application/javascript','/activity.js':'application/javascript','/exceljs.min.js':'application/javascript','/assets/bci-logo.svg':'image/svg+xml','/assets/bci-icon-192.png':'image/png'}));
 const CSP="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; worker-src 'none'";
