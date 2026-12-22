@@ -32,3 +32,15 @@ test('Project opening status disappears but startup failure recovery remains',()
  assert.match(result,/onclick="location.reload\(\)"/);
  assert.match(result,/id="loginView"/);assert.match(result,/mobile-project-startup/);
 });
+
+test('Project page permits OSM tile images through Mobile without broadening scripts or API connections', async () => {
+ const response=await projectGateway(new Request('https://mobile.blueconnect.id/project/'),async()=>new Response('<html></html>',{headers:{'Content-Type':'text/html'}}));
+ const csp=response.headers.get('Content-Security-Policy');
+ const images=csp.match(/img-src ([^;]+)/)[1].split(' ');
+ assert(images.includes('https://tile.openstreetmap.org'));
+ assert(!images.includes('https:'));assert(!images.includes('*'));assert(!images.includes('https://*.openstreetmap.org'));
+ assert.equal(csp.match(/script-src ([^;]+)/)[1],"'self' 'unsafe-inline'");
+ assert.equal(csp.match(/connect-src ([^;]+)/)[1],"'self'");
+ assert.equal(response.headers.get('Referrer-Policy'),'strict-origin-when-cross-origin');
+ assert.equal(response.headers.get('Cache-Control'),'no-store');
+});

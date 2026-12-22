@@ -2,7 +2,7 @@ import {applyAppBranding} from './app-branding.js';
 // Project pilot stays within the Mobile PWA scope. Upstream is fixed, never user-supplied.
 const ORIGIN = 'https://project.blueconnect.id';
 const PREFIX = '/project';
-const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; connect-src 'self'; frame-src 'self' https://drive.google.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+const CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com https://tile.openstreetmap.org; connect-src 'self'; frame-src 'self' https://drive.google.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
 function json(code, status) {
   return Response.json({ok:false,error:{code,message:'Project belum dapat dibuka melalui Mobile. Coba kembali atau buka aplikasi Project langsung.'}}, {status,headers:{'Cache-Control':'no-store'}});
 }
