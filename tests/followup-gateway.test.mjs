@@ -6,7 +6,7 @@ test('Follow Up stays inside Mobile and only reviewed assets are exposed',async(
  const redirect=await followupGateway(new Request(base+'/followup'));assert.equal(redirect.headers.get('location'),base+'/followup/');
  for(const path of ['/followup/secrets','/followup/api/sync/unknown','/followup/assets/../../secret'])assert.equal((await followupGateway(new Request(base+path),()=>{throw Error('unexpected fetch');})).status,404);
  let called;const res=await followupGateway(new Request(base+'/followup/app.js',{headers:{Cookie:'private-mobile-cookie',Authorization:'Bearer private'}}),async(url,init)=>{called={url,init};return new Response("const storageKey = 'starlite-follow-up-v1';");});
- assert.match(called.url,/552f46f3e97d2006ff8a5479619565e85c941003\/app.js$/);assert.equal([...called.init.headers].length,0);assert.match(await res.text(),/bci-mobile-followup-v1/);
+ assert.match(called.url,/fdfdbaaaea425bff345455389336c949552de69d\/app.js$/);assert.equal([...called.init.headers].length,0);assert.match(await res.text(),/bci-mobile-followup-v1/);
 });
 test('API preserves native authentication without forwarding other application credentials',async()=>{
  let called;const req=new Request(base+'/followup/api/sync/state',{method:'PATCH',headers:{Origin:base,'Content-Type':'application/json','X-Followup-Key':'test-key',Cookie:'private',Authorization:'private'},body:'{"changes":[]}'});
