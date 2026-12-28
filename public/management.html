@@ -1,11 +1,38 @@
 <!doctype html>
-<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#194a99"><title>Dashboard Manajemen BCI</title><link rel="stylesheet" href="/management.css?v=3"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest"></head>
-<body><header class="topbar"><a href="/" class="brand"><img src="/icons/bci-mark-v5.webp" width="42" height="42" alt=""><span>Blue Connect<span class="brand-sub">Layanan Internal BCI</span></span></a><div class="top-actions"><a href="/">Aplikasi</a><button id="logout" class="outline" hidden>Keluar</button></div></header>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#194a99">
+<title>Dashboard Manajemen BCI</title><link rel="stylesheet" href="/management.css?v=4"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<header class="topbar"><a href="/" class="brand"><img src="/icons/bci-mark-v5.webp" width="42" height="42" alt=""><span>Blue Connect<span class="brand-sub">Layanan Internal BCI</span></span></a><div class="top-actions"><a href="/">‹ Aplikasi</a><button id="logout" class="outline" hidden>Keluar</button></div></header>
 <main class="container">
-<section class="login" id="login"><p class="eyebrow">AKSES MANAJEMEN</p><h1>Dashboard Manajemen</h1><p>Pantau operasional perusahaan dalam satu tampilan. Masuk dengan akun manajemen BCI.</p><form id="login-form"><label>Email<input id="email" type="email" autocomplete="username" required></label><label>Password<input id="password" type="password" autocomplete="current-password" required></label><button id="submit" type="submit">Masuk</button></form><p id="login-message" role="status" aria-live="polite"></p></section>
-<section id="denied" class="login" hidden><h1>Akses manajemen diperlukan</h1><p id="denied-message" role="status">Akun ini belum berhak melihat dashboard.</p><button id="retry-access" class="outline">Periksa kembali</button></section>
-<section id="dashboard" hidden><div class="heading"><div><p class="eyebrow">IKHTISAR PERUSAHAAN</p><h1>Dashboard Manajemen</h1><p id="period"></p></div><button id="refresh" class="outline">↻ Muat ulang</button></div>
-<div class="overview"><div><span>Sumber terhubung</span><strong id="connected">–</strong><small>7 aplikasi operasional</small></div><div><span>Perlu perhatian</span><strong id="attention">–</strong><small>Sumber perlu login atau ditinjau</small></div><div><span>Pembaruan terakhir</span><strong id="last-update">–</strong><small>Waktu Jakarta</small></div></div>
-<p class="note" id="notice" role="status" aria-live="polite">Setiap aplikasi menggunakan sesi aslinya. Jika diperlukan, buka aplikasi dan masuk sekali, lalu kembali.</p>
-<div id="sources" class="sources"></div></section>
-</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/management.js?v=3"></script></body></html>
+<section class="login-shell" id="login">
+  <div class="login-brand">
+    <div class="login-mark"><img src="/icons/bci-mark-v5.webp" width="46" height="46" alt=""><span>Blue Connect<br><small>MANAGEMENT</small></span></div>
+    <div class="login-story"><p class="eyebrow">PT BLUE CONNECT INDONESIA</p><h2>Keputusan lebih baik.<br> Dalam satu tampilan.</h2><p>Pantau keuangan, pelanggan, proyek dan operasional perusahaan.</p></div>
+    <div class="login-art" aria-hidden="true"><svg viewBox="0 0 420 164" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 140H416M4 101H416M4 62H416M4 23H416" stroke="#b9e0ff" opacity=".14"/><rect x="16" y="107" width="37" height="33" rx="3" fill="#83b8f2" opacity=".48"/><rect x="74" y="86" width="37" height="54" rx="3" fill="#83b8f2" opacity=".53"/><rect x="132" y="102" width="37" height="38" rx="3" fill="#83b8f2" opacity=".48"/><rect x="190" y="68" width="37" height="72" rx="3" fill="#83b8f2" opacity=".56"/><rect x="248" y="78" width="37" height="62" rx="3" fill="#83b8f2" opacity=".54"/><rect x="306" y="43" width="37" height="97" rx="3" fill="#b9dafe" opacity=".65"/><rect x="364" y="24" width="37" height="116" rx="3" fill="#d6ebff" opacity=".8"/><path d="M34 72L92 43l58 17 58-29 58 12 58-24 58-9" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><circle cx="382" cy="10" r="5" fill="white"/></svg></div>
+    <span class="login-lock"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7"/></svg>Akses internal terbatas</span>
+  </div>
+  <div class="login-form-side">
+    <p class="eyebrow">AKSES MANAJEMEN</p><h1>Selamat datang</h1><p class="login-intro">Masuk ke Dashboard Manajemen BCI.</p>
+    <form id="login-form">
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com" required>
+      <div class="label-row"><label for="password">Password</label><button id="reset-password" type="button" class="text-button">Lupa password?</button></div>
+      <div class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button id="toggle-password" type="button" class="text-button" aria-pressed="false" aria-label="Tampilkan password">Lihat</button></div>
+      <button id="submit" type="submit" class="primary">Masuk <span aria-hidden="true">→</span></button>
+    </form><p id="login-message" role="status" aria-live="polite"></p>
+    <a class="back-link" href="/">‹ Kembali ke Layanan Internal BCI</a>
+  </div>
+</section>
+<section id="denied" class="denied login-form-side" hidden><p class="eyebrow">AKSES MANAJEMEN</p><h1>Akses manajemen diperlukan</h1><p id="denied-message" role="status">Akun ini belum berhak melihat dashboard.</p><button id="retry-access" class="primary">Periksa kembali</button></section>
+<section id="dashboard" hidden>
+  <div class="heading"><div><p class="eyebrow">MANAJEMEN BCI</p><h1>Ikhtisar perusahaan</h1><p id="period"></p></div><button id="refresh" class="outline" aria-label="Muat ulang dashboard">↻ Muat ulang</button></div>
+  <div class="dashboard-status" aria-live="polite"><div class="connection-status"><span class="status-dot"></span><strong id="connected">–</strong><span>sumber terhubung</span></div><span class="status-separator"></span><div><strong id="attention">–</strong> <span>perlu koneksi / tinjauan</span></div><span class="updated">Diperbarui <strong id="last-update">–</strong> WIB</span></div>
+  <section class="priority-panel" aria-labelledby="priority-title"><div class="section-heading"><div><p class="eyebrow">TINDAK LANJUT</p><h2 id="priority-title">Yang perlu perhatian</h2></div><span class="priority-hint">Dari sumber yang tersedia</span></div><div id="priorities" class="priorities" aria-live="polite"><p class="empty">Memuat ringkasan…</p></div></section>
+  <p class="note" id="notice" role="status" aria-live="polite" hidden></p>
+  <div id="sources" class="sources"></div>
+</section>
+</main>
+<footer>PT Blue Connect Indonesia</footer><script type="module" src="/management.js?v=4"></script>
+</body></html>
