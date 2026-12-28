@@ -6,11 +6,11 @@ const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>{
    const u=new URL(route.request().url());if(u.origin!==base)return route.abort();
-   if(/^\/(invoice|project|finance|gudang|hr|administrasi|followup)\/$/.test(u.pathname))return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Simulasi navigasi</title><h1>Simulasi aplikasi</h1>'});
+   if(u.pathname==='/management.html'||/^\/(invoice|project|finance|gudang|hr|administrasi|followup)\/$/.test(u.pathname))return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Simulasi navigasi</title><h1>Simulasi aplikasi</h1>'});
    const f=path.join('public',u.pathname==='/'?'index.html':u.pathname.slice(1));if(!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});return route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
   });
   await page.goto(base);await page.locator('main').waitFor();await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
-  assert.equal(await page.locator('.app').count(),10);
+  assert.equal(await page.locator('.app').count(),11);
   assert.equal(await page.locator('a[href="/project/"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow at '+width);
   for(const app of await page.locator('.app').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
@@ -19,6 +19,7 @@ const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.
   for(const app of ['invoice','project','finance','gudang','hr','administrasi','followup']){
    await page.locator('a[href="/'+app+'/"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/'+app+'/');await page.goBack();
   }
+  await page.locator('.app[href="/management.html"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/management.html');
   await page.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

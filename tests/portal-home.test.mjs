@@ -15,3 +15,5 @@ test('all portal artwork references exist, native manifest remains',()=>{
  for(const match of html.matchAll(/src="(\/icons\/[^"]+)"/g))assert(fs.existsSync(new URL('../public'+match[1],import.meta.url)),match[1]);
  assert(html.includes('href="/manifest.webmanifest"'));
 });
+
+test('management card is in the internal application grid, not the header',()=>{const internal=html.split('<section class="app-section" aria-labelledby="internal-title">')[1].split('</section>')[0];assert.match(internal,/<a class="app app-wide" href="\/management\.html"/);assert(!html.split('</header>')[0].includes('/management.html'));});
