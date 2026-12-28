@@ -1,6 +1,10 @@
 /** SSO adapter. Source of truth: blueconnectin/mobile.blueconnect. */
 function loginWithPortal(idToken) {
-  if (PropertiesService.getScriptProperties().getProperty('PORTAL_SSO_ENABLED') !== 'true') {
+  // Owner-approved pilot: when no local override is configured, the live Portal
+  // identity endpoint remains the mandatory activation and authorization gate.
+  // Explicit false (or any unexpected value) remains a local emergency stop.
+  var localSso = PropertiesService.getScriptProperties().getProperty('PORTAL_SSO_ENABLED');
+  if (localSso !== null && localSso !== 'true') {
     throw new Error('PORTAL_SSO_DISABLED');
   }
   if (typeof idToken !== 'string' || idToken.length > 16000 || !/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(idToken)) {
