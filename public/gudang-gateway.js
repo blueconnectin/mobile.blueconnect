@@ -1,3 +1,4 @@
+import {readBoundedText} from './request-body.js';
 import {applyAppBranding} from './app-branding.js';
 // Fixed Gudang origin. Native Gudang accounts remain owned by the Gudang backend.
 const UPSTREAM='https://gudang.blueconnect.id';
@@ -33,8 +34,7 @@ export async function gudangGateway(request,fetchUpstream=fetch){
  if(api){
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('Asal permintaan ditolak.',403);
   if(!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return error('Gunakan data JSON.',415);
-  if(Number(request.headers.get('Content-Length'))>65536)return error('Data terlalu besar.',413);
-  body=await request.text();if(new TextEncoder().encode(body).length>65536)return error('Data terlalu besar.',413);
+  try{body=await readBoundedText(request,65536);}catch{return error('Data terlalu besar.',413);}
   headers.set('Content-Type','application/json');headers.set('Origin',UPSTREAM);
  }
  const target=new URL(path,UPSTREAM);target.search=url.search;

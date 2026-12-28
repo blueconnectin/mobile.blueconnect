@@ -1,3 +1,4 @@
+import {readBoundedText} from './request-body.js';
 import {setUserPassword,validatePassword} from './firebase-admin.js';
 import {ensureLinkTables,projectAuthorization,processProjectLink} from './project-links.js';
 // Imported only by the Worker. No credentials or data embedded in this module.
@@ -45,7 +46,7 @@ export async function adminApi(request,env,claims){
  if(request.method!=='POST')throw err('METHOD_NOT_ALLOWED',405);
  if(request.headers.get('Origin')!==url.origin)throw err('ORIGIN_DENIED',403);
  if(!(request.headers.get('Content-Type')||'').startsWith('application/json'))throw err('JSON_REQUIRED',415);
- const raw=await request.text();if(raw.length>12000)throw err('PAYLOAD_TOO_LARGE',413);
+ let raw;try{raw=await readBoundedText(request,12000);}catch{throw err('PAYLOAD_TOO_LARGE',413);}
  let input;try{input=JSON.parse(raw);}catch{throw err('INVALID_JSON');}
  if(!input||typeof input!=='object'||Array.isArray(input))throw err('INVALID_JSON');
  if(url.pathname==='/api/admin/verify-project-link')return processProjectLink(request,env,claims,input,false);

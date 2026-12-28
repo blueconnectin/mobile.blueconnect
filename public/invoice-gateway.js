@@ -1,3 +1,4 @@
+import {readBoundedBody} from './request-body.js';
 // Fixed Invoice origin; authentication remains owned and checked by the Invoice backend.
 const UPSTREAM='https://payment.blueconnect.id';
 const PREFIX='/invoice';
@@ -39,24 +40,25 @@ export async function invoiceGateway(request,fetchUpstream=fetch){
  const icon=/^\/icons\/[A-Za-z0-9_.-]+\.png$/.test(path);
  if(!api&&!page&&!icon)return error('Halaman Invoice tidak tersedia.',404);
  if(!['GET','HEAD','POST'].includes(request.method)||(!api&&request.method==='POST'))return error('Metode tidak didukung.',405);
+ let body;
  if(request.method==='POST'){
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('Asal permintaan ditolak.',403);
   if(!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return error('Gunakan data JSON.',415);
-  if(Number(request.headers.get('Content-Length'))>14*1024*1024)return error('Data terlalu besar.',413);
+  try{body=await readBoundedBody(request,14*1024*1024);}catch{return error('Data terlalu besar.',413);}
  }
  const headers=new Headers();
  const cookie=invoiceRequestCookie(request.headers.get('Cookie')||'');if(cookie)headers.set('Cookie',cookie);
  if(request.method==='POST'){headers.set('Origin',UPSTREAM);headers.set('Content-Type','application/json');}
  const target=new URL(path,UPSTREAM);target.search=url.search;
  let response;
- try{response=await fetchUpstream(target.href,{method:request.method,headers,redirect:'manual',signal:AbortSignal.timeout(95000),...(request.method==='POST'?{body:request.body,duplex:'half'}:{})});}
+ try{response=await fetchUpstream(target.href,{method:request.method,headers,redirect:'manual',signal:AbortSignal.timeout(95000),...(request.method==='POST'?{body}:{})});}
  catch{return error('Koneksi Invoice belum terkonfirmasi. Periksa riwayat sebelum mengulang penyimpanan.',503);}
  if(response.status>=300&&response.status<400){const next=new URL(response.headers.get('Location')||'/',target);if(next.origin!==UPSTREAM)return error('Pengalihan Invoice ditolak.',502);return Response.redirect(url.origin+PREFIX+next.pathname+next.search,307);}
  const type=response.headers.get('Content-Type')||'application/octet-stream';
  const output=new Headers({'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':CSP,'X-Frame-Options':path==='/request-form'?'SAMEORIGIN':'DENY'});
  const cookies=typeof response.headers.getSetCookie==='function'?response.headers.getSetCookie():[response.headers.get('Set-Cookie')];
  for(const raw of cookies){const c=invoiceResponseCookie(raw);if(c)output.append('Set-Cookie',c);}
- let body=request.method==='HEAD'?null:response.body;
- if(request.method!=='HEAD'&&type.includes('text/html'))body=rewriteInvoiceHtml(await response.text());
- return new Response(body,{status:response.status,headers:output});
+ let result=request.method==='HEAD'?null:response.body;
+ if(request.method!=='HEAD'&&type.includes('text/html'))result=rewriteInvoiceHtml(await response.text());
+ return new Response(result,{status:response.status,headers:output});
 }
