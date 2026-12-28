@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#194a99">
+<title>Akun BCI</title><link rel="stylesheet" href="/management.css?v=4"><link rel="stylesheet" href="/account.css?v=1"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest">
+</head>
+<body>
+<header class="topbar"><a href="/" class="brand"><img src="/icons/bci-mark-v5.webp" width="42" height="42" alt=""><span>Blue Connect<span class="brand-sub">Layanan Internal BCI</span></span></a><div class="top-actions"><a href="/">‹ Aplikasi</a><button id="logout" class="outline" hidden>Keluar</button></div></header>
+<main class="container">
+<section class="login-shell" id="login">
+  <div class="login-brand">
+    <div class="login-mark"><img src="/icons/bci-mark-v5.webp" width="46" height="46" alt=""><span>Blue Connect<br><small>AKUN BCI</small></span></div>
+    <div class="login-story"><p class="eyebrow">PT BLUE CONNECT INDONESIA</p><h2>Satu akun.<br> Layanan kerja BCI.</h2><p>Masuk menggunakan akun BCI yang sudah terdaftar. Hak akses tetap mengikuti masing-masing aplikasi.</p></div>
+    <div class="login-art" aria-hidden="true"><svg viewBox="0 0 420 164" fill="none" xmlns="http://www.w3.org/2000/svg"><g stroke="#b9e0ff" stroke-width="2" opacity=".72"><path d="M210 82H70M210 82H350M210 82 128 22M210 82 292 22M210 82 128 142M210 82 292 142"/><circle cx="70" cy="82" r="12"/><circle cx="350" cy="82" r="12"/><circle cx="128" cy="22" r="12"/><circle cx="292" cy="22" r="12"/><circle cx="128" cy="142" r="12"/><circle cx="292" cy="142" r="12"/></g><rect x="177" y="50" width="66" height="64" rx="15" fill="#d9ecff" opacity=".94"/><path d="M195 80v-8a15 15 0 0130 0v8M192 80h36v23h-36z" stroke="#194a99" stroke-width="3" stroke-linejoin="round"/><circle cx="210" cy="91" r="3" fill="#194a99"/></svg></div>
+    <span class="login-lock"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 10V7a4 4 0 018 0v3" stroke="currentColor" stroke-width="1.7"/></svg>Akses internal terbatas</span>
+  </div>
+  <div class="login-form-side">
+    <p class="eyebrow">AKUN PERUSAHAAN</p><h1>Selamat datang</h1><p class="login-intro">Masuk dengan akun perusahaan Anda.</p>
+    <form id="login-form">
+      <label for="email">Email</label><input id="email" type="email" autocomplete="username" placeholder="nama@perusahaan.com" required>
+      <div class="label-row"><label for="password">Password</label><button id="reset-password" type="button" class="text-button">Lupa password?</button></div>
+      <div class="password-field"><input id="password" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button id="toggle-password" type="button" class="text-button" aria-pressed="false" aria-label="Tampilkan password">Lihat</button></div>
+      <button id="submit" type="submit" class="primary">Masuk <span aria-hidden="true">→</span></button>
+    </form><p id="login-message" role="status" aria-live="polite"></p>
+    <a class="back-link" href="/">‹ Kembali ke Layanan Internal BCI</a>
+  </div>
+</section>
+<section id="account" hidden class="account-panel">
+ <div class="heading"><div><p class="eyebrow">AKUN BCI</p><h1>Akun perusahaan</h1><p id="identity"></p></div><button id="retry-access" class="outline" type="button">Periksa akses</button></div>
+ <p id="access-status" role="status" aria-live="polite">Memeriksa akses…</p>
+ <div class="account-links">
+  <a id="management-link" href="/management.html" hidden><strong>Dashboard Manajemen</strong><span>Akses manajemen terverifikasi</span><span aria-hidden="true">›</span></a>
+  <a id="admin-link" href="/admin.html" hidden><strong>Manajemen Pengguna</strong><span>Kelola akses akun yang terdaftar</span><span aria-hidden="true">›</span></a>
+  <a id="project-link" href="/project/" hidden><strong>Project</strong><span id="project-note">Login aplikasi</span><span aria-hidden="true">›</span></a>
+ </div>
+ <p id="project-feedback" role="status" aria-live="polite"></p><a id="project-fallback" href="/project/" hidden>Masuk ke Project dengan cara biasa</a>
+ <p class="account-detail">Integrasi satu login diterapkan bertahap. Aplikasi yang belum terhubung tetap menggunakan login masing-masing.</p>
+ <a class="primary account-return" href="/">Buka Layanan Internal BCI →</a>
+ <p class="account-detail">Keluar dari akun BCI tidak otomatis menutup sesi aplikasi lama yang dibuka terpisah.</p>
+</section>
+</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=1"></script></body></html>

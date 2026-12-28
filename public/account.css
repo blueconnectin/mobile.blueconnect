@@ -1,0 +1,5 @@
+.account-panel{max-width:760px;margin:35px auto 0;padding:28px;border:1px solid #d8e5f4;background:white;border-radius:20px}
+.account-links{display:grid;gap:10px;margin:20px 0}.account-links a{display:grid;grid-template-columns:1fr auto;gap:3px 15px;align-items:center;text-decoration:none;color:#183c7c;padding:16px;background:#f3f8ff;border:1px solid #d8e5f4;border-radius:12px}
+.account-links a[hidden]{display:none}.account-links a strong{grid-column:1}.account-links a span:nth-child(2){grid-column:1;font-size:13px;color:#546986}.account-links a span:last-child{grid-column:2;grid-row:1/3;font-size:24px}
+.account-links a:hover{border-color:#8aafe1}.account-detail{color:#60728e;font-size:13px;line-height:1.6}.account-return{display:inline-flex;text-decoration:none;margin-top:6px;align-items:center;justify-content:center}.account-panel #identity{overflow-wrap:anywhere}
+@media(max-width:640px){.account-panel{margin:18px auto 0;padding:18px}.account-panel .heading{align-items:flex-start;gap:8px}.account-panel .heading h1{font-size:24px}.account-panel #retry-access{white-space:nowrap;font-size:12px}.account-return{width:100%}}
