@@ -12,3 +12,17 @@ jobs:
           node-version: '22'
       - run: npm run check
       - run: npm test
+      - name: Test portal on desktop and mobile
+        run: |
+          npm install --prefix "$RUNNER_TEMP/bci-browser" --no-save --no-audit --no-fund playwright@1.58.2
+          BCI_CHROME="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+          if [ -z "$BCI_CHROME" ]; then "$RUNNER_TEMP/bci-browser/node_modules/.bin/playwright" install chromium; fi
+          BCI_UI_DIR="$RUNNER_TEMP/bci-ui" BCI_CHROME="$BCI_CHROME" BCI_PLAYWRIGHT="$RUNNER_TEMP/bci-browser/node_modules/playwright" node tests/portal.browser.cjs
+      - name: Upload synthetic portal screenshots
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: bci-mobile-ui
+          path: ${{ runner.temp }}/bci-ui/
+          if-no-files-found: error
+          retention-days: 5

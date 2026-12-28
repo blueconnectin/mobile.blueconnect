@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#edf5ff">
 <meta name="description" content="Aplikasi dan layanan kerja perusahaan dalam BCI Mobile.">
 <title>BCI Mobile</title>
-<link rel="stylesheet" href="/portal.css?v=20261214-option-one">
+<link rel="stylesheet" href="/portal.css?v=20261228-workspace">
 <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico?v=20261214-option-one">
 <link rel="icon" type="image/png" sizes="32x32" href="/icons/bci-favicon-v5.png?v=20261214-option-one">
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/bci-apple-v5.png">
@@ -16,9 +16,9 @@
 </head>
 <body>
 <main class="portal">
-<header><h1 class="brand"><img class="mobile-app-logo" src="/icons/bci-mark-v5.webp" alt="BCI Mobile" width="120" height="120"></h1></header>
+<header class="portal-header"><div class="brand"><img class="mobile-app-logo" src="/icons/bci-mark-v5.webp" alt="" width="96" height="96"><div><h1>BCI Mobile</h1><p>PT Blue Connect Indonesia</p></div></div><p class="portal-intro">Aplikasi kerja dan layanan Starlite dalam satu tempat.</p></header>
 
-<nav class="apps" aria-label="Aplikasi Blueconnect">
+<section class="app-section" aria-labelledby="internal-title"><h2 id="internal-title">Aplikasi kerja</h2><nav class="apps" aria-label="Aplikasi Blueconnect">
 <a class="app" href="/invoice/" aria-label="Buka Invoice"><span class="app-icon invoice branded"><img src="/icons/apps/invoice-v1.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Invoice</span></a>
 <a class="app" href="/project/" aria-label="Buka Project"><span class="app-icon project branded"><img src="/icons/apps/project-v1.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Project</span></a>
 <a class="app" href="/finance/" aria-label="Buka Finance"><span class="app-icon finance branded"><img src="/icons/apps/finance-v1.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Finance</span></a>
@@ -26,11 +26,12 @@
 <a class="app" href="/administrasi/" aria-label="Buka Administrasi"><span class="app-icon branded"><img src="/icons/apps/administrasi-v2.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Administrasi</span></a>
 <a class="app" href="/hr/" aria-label="Buka HR"><span class="app-icon hr branded"><img src="/icons/apps/hr-v2.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">HR</span></a>
 <a class="app" href="/followup/" aria-label="Buka Follow Up"><span class="app-icon branded"><img src="/icons/apps/followup-v1.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Follow Up</span></a>
+</nav></section>
+<section class="app-section external-section" aria-labelledby="starlite-title"><h2 id="starlite-title">Layanan Starlite</h2><nav class="apps" aria-label="Layanan Starlite">
 <a class="app" href="https://ai-network-monitoring.starliteindonesia.com/app/customer-lookup" target="_blank" rel="noopener noreferrer" aria-label="Buka Cek Topology AI di tab baru"><span class="app-icon branded"><img src="/icons/apps/customer-lookup-v1.webp" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Cek Topology AI</span></a>
 <a class="app" href="https://partner.starliteindonesia.com/auth/login?callbackUrl=%2Fadmin%2Fcustomer-overview%2Factive" target="_blank" rel="noopener noreferrer" aria-label="Buka Dashboard Mitra di tab baru"><span class="app-icon branded"><img src="/icons/apps/partner-native-v1.svg" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Dashboard Mitra</span></a>
 <a class="app" href="https://sales.starliteindonesia.com/auth/login" target="_blank" rel="noopener noreferrer" aria-label="Buka Saleskit di tab baru"><span class="app-icon branded"><img src="/icons/apps/sales-native-v1.png" width="100" height="100" alt="" decoding="async"></span><span class="app-name">Saleskit</span></a>
-</nav>
-
+</nav></section>
 </main>
 </body>
 </html>
