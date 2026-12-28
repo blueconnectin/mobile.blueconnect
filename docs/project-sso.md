@@ -2,7 +2,7 @@
 
 ## Status dan batas
 
-Source integrasi berada di repository Mobile. Adapter harus dipasang di Project karena Project memiliki frontend/API/deployment sendiri. Payment tidak diubah. SSO default nonaktif agar pemasangan bertahap tidak memutus login lama.
+Source integrasi berada di repository Mobile. Adapter harus dipasang di Project karena Project memiliki frontend/API/deployment sendiri. Payment tidak diubah. SSO hanya aktif bila flag pusat PROJECT_SSO_ENABLED bernilai true dan identitas terverifikasi memiliki mapping Project. Sesudah persetujuan pilot, adapter Project memakai gate pusat bila properti lokal belum disetel; nilai lokal false (atau nilai selain true yang tidak dikenali) tetap menghentikan SSO.
 
 Alur: pengguna menekan Proyek pada domain produksi Mobile → tab penghubung di domain Project mengirim nonce → portal memeriksa origin dan window kemudian mengirim Firebase ID token lewat postMessage ke origin Project yang tepat → Apps Script Project memanggil endpoint HTTPS tetap `/api/project/identity` pada Mobile → Worker memverifikasi JWT dan membership → Project membaca USERS, memeriksa status AKTIF, dan membuat sesi dengan role dari sheet Project.
 
@@ -24,7 +24,7 @@ Installer memperbarui allowlist RPC, menambahkan handler Apps Script, scope exte
 
 1. Pasang/deploy adapter backend dan frontend Project. Pipeline Apps Script membutuhkan scope baru `https://www.googleapis.com/auth/script.external_request`. Jika deployment otomatis gagal karena otorisasi, jangan aktifkan tombol SSO dulu.
 2. Buka editor Apps Script **Project**, pilih fungsi `authorizePortalConnection_`, lalu Run. Akun deployer menyetujui izin koneksi eksternal saat diminta. Fungsi hanya menguji endpoint tanpa kredensial dan tidak membuat sesi/data. Status reachable true / HTTP 401 berarti endpoint terlindungi dapat dijangkau.
-3. Pada Apps Script Project → Project Settings → Script Properties tambahkan `PORTAL_SSO_ENABLED` bernilai `true` (teks). Pastikan versi deployment sudah memuat adapter; jika hanya mengedit lewat editor, buat versi deployment baru.
+3. Pada Apps Script Project → Project Settings → Script Properties periksa `PORTAL_SSO_ENABLED`: bila sudah bernilai false, hentikan aktivasi sampai pemilik menyetujui perubahan properti. Nilai true mengaktifkan gate pusat; properti yang belum disetel mengikuti gate pusat pada versi pilot yang telah disetujui. Pastikan versi deployment sudah memuat adapter; jika hanya mengedit lewat editor, buat versi deployment baru.
 4. Pada Pages **Mobile** → Variables and Secrets, Production tambahkan `PROJECT_SSO_ENABLED` = `true` (Text). Pertahankan PORTAL_MEMBERS_JSON existing, dengan project.enabled true dan project.userId yang benar. Redeploy Mobile.
 5. Login di https://mobile.blueconnect.id, klik Periksa akses kembali, lalu Proyek. Tab Project seharusnya terbuka sebagai akun yang dipetakan, tanpa password Project.
 
