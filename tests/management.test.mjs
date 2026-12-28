@@ -18,6 +18,29 @@ test('management requires verified active portal admin; rejects anonymous, non-a
  const r=await handle(new Request(base+'/api/management/access',{headers:{Authorization:'Bearer manager'}}),env,verify);
  assert.equal(r.status,200);assert.equal(r.headers.get('Cache-Control'),'no-store');assert.deepEqual(await r.json(),{allowed:true});
 });
+test('dedicated reader matches verified UID and email; no other privileges and revocation enforced',async()=>{
+ const readerEnv={...env,MANAGEMENT_READERS_JSON:JSON.stringify({reader:'reader@example.test',disabled:'reader@example.test'})};
+ const access=(uid,email,config=readerEnv,path='/api/management/access')=>handle(new Request(base+path,{headers:{Authorization:'Bearer '+uid}}),config,async()=>({sub:uid,email}));
+ assert.equal((await access('reader','Reader@example.test')).status,200);
+ assert.equal((await access('reader','wrong@example.test')).status,403);
+ assert.equal((await access('reader',undefined)).status,403);
+ assert.equal((await access('stranger','reader@example.test')).status,403);
+ assert.equal((await access('disabled','reader@example.test')).status,403);
+ assert.equal((await access('reader','reader@example.test',{...readerEnv,MANAGEMENT_READERS_JSON:'{'})).status,403);
+ assert.equal((await access('reader','reader@example.test',{...readerEnv,PORTAL_MEMBERS_JSON:'{'})).status,503);
+ assert.equal((await access('reader','reader@example.test',{...readerEnv,MANAGEMENT_READERS_JSON:'{}'})).status,403);
+ const db={prepare:()=>({bind:()=>({first:async()=>({active:0})})})};
+ assert.equal((await access('reader','reader@example.test',{...readerEnv,PORTAL_DB:db})).status,403);
+ assert.equal((await access('reader','reader@example.test',readerEnv,'/api/me')).status,403);
+ assert.equal((await access('reader','reader@example.test',readerEnv,'/api/admin/users')).status,403);
+ assert.equal((await access('reader','reader@example.test',readerEnv,'/api/project/identity')).status,403);
+ for(const source of MANAGEMENT_SOURCES) {
+  assert.equal((await access('reader','reader@example.test',readerEnv,'/'+source+'/api/management-summary')).status,401);
+  assert.equal((await access('reader','wrong@example.test',readerEnv,'/'+source+'/api/management-summary')).status,403);
+ }
+ assert.equal((await handle(new Request(base+'/api/management/access',{headers:{Authorization:'Bearer invalid'}}),readerEnv,async()=>{throw Object.assign(Error('INVALID_TOKEN'),{status:401})})).status,401);
+ assert.equal((await access('manager',undefined,{...readerEnv,MANAGEMENT_READERS_JSON:'broken'})).status,200);
+});
 const cookie=id=>'__Secure-mobile_'+id+'_session='+'a'.repeat(64);
 const month=new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'Asia/Jakarta'}).format(new Date());
 const fixture={
