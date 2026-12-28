@@ -3,19 +3,15 @@
 Repository utama portal perusahaan: https://github.com/blueconnectin/mobile.blueconnect.
 Target domain: mobile.blueconnect.id. Frontend Cloudflare Pages dan Firebase Authentication project blue-connect-mobile.
 
-## Fitur yang sudah dibuat
+## Portal saat ini
 
-- Login email/password, reset password, logout portal, dan sesi browser.
-- API `/api/me` memverifikasi tanda tangan RS256 ID token Firebase, issuer, audience, expiry dan identitas.
-- Daftar anggota aktif melalui binding server `PORTAL_MEMBERS_JSON`; menu aplikasi mengikuti izin server.
-- Pemetaan UID Firebase ke USER_ID Project disiapkan dalam konfigurasi anggota.
-- Pemeriksaan otomatis melalui GitHub Actions.
+Beranda BCI Mobile merupakan peluncur publik, dengan tujuh aplikasi kerja (Invoice, Project, Finance, Gudang, Administrasi, HR, Follow Up) dan tiga layanan eksternal Starlite. Project yang aktif tetap tersedia; FTTH Project Management System lama bukan bagian dari pengembangan portal ini.
 
-## Status integrasi
-
-Kode SSO Project tersedia, tetapi default nonaktif hingga adapter Project dipasang dan konfigurasi diaktifkan. Payment masih memakai login terpisah. Logout portal belum mengakhiri sesi aplikasi lainnya. HRIS, Finance, PWA install/offline belum diimplementasikan. Tidak ada data perusahaan dalam frontend ini.
-
-Pemeriksaan akses ini melindungi API portal, bukan endpoint Project/Payment; keduanya tetap memiliki pemeriksaan sesi sendiri. Integrasi berikutnya harus memverifikasi pertukaran identitas pada backend Apps Script juga, karena endpoint Apps Script dapat diakses langsung.
+- Ketujuh aplikasi menggunakan rute gateway yang sudah ada. Login dan otorisasi data tetap dikelola backend aplikasi masing-masing; membuka menu portal tidak berarti mendapat akses data.
+- Portal menyediakan manifest instalasi dengan identitas dan ikon BCI Mobile. Tidak ada cache offline untuk data perusahaan.
+- Gateway meneruskan permintaan ke tujuan tetap, memvalidasi metode dan asal permintaan, membatasi ukuran unggahan, dan membatasi cookie yang diteruskan. Pemisahan path cookie bukan isolasi origin browser.
+- API keanggotaan Firebase dan administrasi serta kode integrasi Project tetap tersedia untuk alur yang sudah ada. SSO tidak diaktifkan atau diperluas oleh perubahan portal ini.
+- Validasi CI mencakup pengujian gateway, backend sintetis, serta browser desktop dan mobile.
 
 ## Struktur
 

@@ -50,3 +50,16 @@ body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 0% 
  .app-name { font-size:11px; }
 }
 @media(prefers-reduced-motion:reduce) { .app { transition:none; } }
+
+
+/* The seventh work app forms a clear final row instead of leaving two empty tiles. */
+.app-wide{grid-column:1/-1;padding:15px 18px;min-height:88px}
+.app-title{display:grid;gap:5px;min-width:0}
+.app-title small{font-size:12px;line-height:1.4;color:#526d91;font-weight:400}
+.app-chevron{margin-left:auto;font-size:25px;color:#526d91;line-height:1}
+@media(max-width:640px){
+ .app-wide{flex-direction:row;justify-content:flex-start;text-align:left;padding:12px;gap:12px;min-height:80px}
+ .app-wide .app-name{font-size:14px}
+ .app-wide .app-icon{width:48px;height:48px;flex-basis:48px;border-radius:12px}
+ .app-title small{font-size:11px}
+}
