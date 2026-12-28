@@ -1,3 +1,4 @@
+import {MANAGEMENT_SOURCES,managementSummary} from './management-summary.js';
 import {followupGateway} from './followup-gateway.js';
 import { administrasiGateway } from './administrasi-gateway.js';
 import { hrGateway } from './hr-gateway.js';
@@ -75,6 +76,23 @@ function json(value, status = 200) {
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  const managementMatch = /^\/([a-z]+)\/api\/management-summary$/.exec(url.pathname);
+  if (managementMatch || url.pathname === '/api/management/access') {
+    if (request.method !== 'GET') return json({error:'METHOD_NOT_ALLOWED'},405);
+    if (url.search || request.headers.get('Sec-Fetch-Site') === 'cross-site' || (request.headers.get('Origin') && request.headers.get('Origin') !== url.origin)) return json({error:'INVALID_REQUEST'},403);
+    const authorization = request.headers.get('Authorization') || '';
+    if (!authorization.startsWith('Bearer ') || authorization.length > 16007) return json({error:'UNAUTHENTICATED'},401);
+    try {
+      const claims = await verifier(authorization.slice(7));
+      await databaseMember(claims.sub,env) || getMember(claims.sub,env);
+      if (!isPortalAdmin(claims.sub,env)) return json({error:'ADMIN_REQUIRED'},403);
+      if (!managementMatch) return json({allowed:true});
+      if (!MANAGEMENT_SOURCES.includes(managementMatch[1])) return json({error:'NOT_FOUND'},404);
+      return json(await managementSummary(request,managementMatch[1]));
+    } catch(error) {
+      return json({error: error.status === 401 ? 'SOURCE_AUTH' : error.status === 403 ? 'ACCESS_DENIED' : error.status === 422 ? 'SOURCE_SCOPE' : 'SERVICE_UNAVAILABLE'},error.status || 503);
+    }
+  }
   if (url.pathname === '/followup' || url.pathname.startsWith('/followup/')) return followupGateway(request);
   if (url.pathname === '/administrasi' || url.pathname.startsWith('/administrasi/')) return administrasiGateway(request);
   if (url.pathname === '/hr' || url.pathname.startsWith('/hr/')) return hrGateway(request);
