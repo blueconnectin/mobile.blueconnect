@@ -4,18 +4,19 @@ export const PROJECT_TOKEN='MOBILE_PROJECT_SESSION_TOKEN';
 const PROJECT_LINK_MARK='BCI_CENTRAL_PROJECT_LINK_V1';
 const roleSet=new Set(['ADMIN','UPLOADER','OPERATOR','SUPERVISOR','PLANNING','PROJEK']);
 const safeJson=async response=>{try{return await response.json();}catch{return null;}};
+const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,unavailable});
 export async function centralAccess(user,fetcher=fetch){
- const token=await user.getIdToken(),headers={Authorization:'Bearer '+token};
- async function check(path){
-  try{const r=await fetcher(path,{headers,cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)});
-   return {status:r.status,data:r.ok?await safeJson(r):null};}catch{return {status:503,data:null};}
- }
- const [portal,management]=await Promise.all([check('/api/me'),check('/api/management/access')]);
- const member=portal.status===200&&portal.data?.user?.uid===user.uid,reader=management.status===200&&management.data?.allowed===true;
- return {member,management:reader,admin:member&&portal.data?.admin===true,
-   project:member&&portal.data?.apps?.project===true,
-   projectSso:member&&portal.data?.apps?.project===true&&portal.data?.sso?.project===true,
-   unavailable:![200,401,403].includes(portal.status)||![200,401,403].includes(management.status)};
+ if(!user||!user.uid)return denied(false);
+ try {
+  const token=await user.getIdToken();
+  const response=await fetcher('/api/account/access',{headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'same-origin',signal:AbortSignal.timeout(12000)});
+  if(!response.ok)return denied(![401,403].includes(response.status));
+  const data=await safeJson(response);
+  if(data?.uid!==user.uid)return denied(true);
+  const member=data.member===true,project=member&&data.project===true;
+  return {member,management:data.management===true,admin:member&&data.admin===true,project,
+    projectSso:project&&data.projectSso===true,unavailable:data.unavailable===true};
+ }catch{return denied(true);}
 }
 const fingerprint=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 async function rpc(method,args,sessionToken,fetcher,timeout=95000){
@@ -24,9 +25,10 @@ async function rpc(method,args,sessionToken,fetcher,timeout=95000){
 }
 export async function openProject(user,access,{fetcher=fetch,storage=localStorage,isCurrent=()=>true}={}){
  if(!user||access?.projectSso!==true||!isCurrent())throw Error('PROJECT_SSO_NOT_ENABLED');
- // Recheck before exchanging even if the page had an older access result.
- const latest=await centralAccess(user,fetcher);
- if(!latest.projectSso||!isCurrent())throw Error('PROJECT_SSO_NOT_ENABLED');
+ // The cached-in-page result only determines UI routing. Project's native
+ // loginWithPortal always revalidates a fresh Firebase token against the live
+ // central identity endpoint (flag, member, mapping), then the local active role.
+ // Do not do a second redundant browser preflight before that mandatory gate.
  const firebaseToken=await user.getIdToken(true);
  if(!isCurrent())throw Error('PROJECT_SESSION_CHANGED');
  const result=await rpc('loginWithPortal',[firebaseToken],'',fetcher);

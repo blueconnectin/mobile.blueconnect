@@ -1,18 +1,24 @@
 import {auth,observe} from './central-auth.js';
-import {centralAccess,openProject} from './central-session.js';
+import {centralAccess,openProject} from './central-session.js?v=2';
 const account=document.getElementById('central-account'),project=document.querySelector('a[href="/project/"]');
-let gen=0,access=null,busy=false;
+let gen=0,access=null,busy=false,pending=null;
 const feedback=document.createElement('p');feedback.className='portal-project-feedback';feedback.setAttribute('role','status');feedback.hidden=true;project.closest('.app-section').append(feedback);
-observe(async user=>{const stamp=++gen;access=null;feedback.hidden=true;account.firstChild.textContent='Masuk akun BCI ';
+observe(user=>{const stamp=++gen;access=null;pending=null;feedback.hidden=true;account.firstChild.textContent='Masuk akun BCI ';
  if(!user)return;account.firstChild.textContent='Akun BCI ';
- const result=await centralAccess(user);
- if(gen===stamp&&auth.currentUser===user)access=result;
+ pending=centralAccess(user).then(result=>{if(gen===stamp&&auth.currentUser===user)access=result;return result;});
 });
 project.addEventListener('click',async e=>{
- if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||access?.projectSso!==true)return;
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!auth.currentUser||(!pending&&access?.projectSso!==true))return;
+ if(access&&access.projectSso!==true)return;
  e.preventDefault();if(busy)return;busy=true;const user=auth.currentUser,stamp=gen;
  feedback.hidden=false;feedback.textContent='Menghubungkan akun ke Project…';
- try{await openProject(user,access,{isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user)location.assign('/project/');}
+ try{
+  const result=access||await pending;
+  if(gen!==stamp||auth.currentUser!==user)return;
+  if(result?.projectSso!==true){location.assign('/project/');return;}
+  await openProject(user,result,{isCurrent:()=>gen===stamp&&auth.currentUser===user});
+  if(gen===stamp&&auth.currentUser===user)location.assign('/project/');
+ }
  catch{if(gen===stamp){const link=document.createElement('a');link.href='/project/';link.textContent='Gunakan login Project biasa';feedback.replaceChildren('Login terpusat belum berhasil. ',link);}}
  finally{busy=false;}
 });

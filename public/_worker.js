@@ -75,7 +75,9 @@ export function getMember(uid, env) {
 // Firebase token must match BOTH an explicitly configured UID and email.
 // Neither this list nor a matching email grants portal-admin or application access.
 async function requireManagementAccess(claims, env) {
-  const member = await databaseMember(claims.sub, env);
+  return checkManagementAccess(claims,env,await databaseMember(claims.sub,env));
+}
+function checkManagementAccess(claims,env,member) {
   if (isPortalAdmin(claims.sub, env)) {
     if (!member) getMember(claims.sub, env);
     return;
@@ -97,11 +99,35 @@ async function requireManagementAccess(claims, env) {
     if (Object.hasOwn(members, claims.sub) && members[claims.sub]?.active !== true) throw failure('ACCESS_DENIED', 403);
   }
 }
+// Read both views of the same verified identity with one D1 lookup. The
+// individual access endpoints and native Project exchange remain authoritative.
+// No access decision is cached.
+async function accountAccess(claims,env) {
+  const dbMember=await databaseMember(claims.sub,env);
+  let member=dbMember, management=false, unavailable=false;
+  if(!member) {
+    try { member=getMember(claims.sub,env); }
+    catch(error) { if(error.status!==403&&error.status!==401) unavailable=true; }
+  }
+  try { checkManagementAccess(claims,env,dbMember); management=true; }
+  catch(error) { if(error.status!==403&&error.status!==401) unavailable=true; }
+  const project=Boolean(member?.project);
+  return {uid:claims.sub,member:Boolean(member),management,admin:Boolean(member&&isPortalAdmin(claims.sub,env)),
+    project,projectSso:project&&env.PROJECT_SSO_ENABLED==='true',unavailable};
+}
 function json(value, status = 200) {
   return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
 }
 export async function handle(request, env, verifier = verifyToken) {
   const url = new URL(request.url);
+  if(url.pathname==='/api/account/access'){
+    if(request.method!=='GET')return json({error:'METHOD_NOT_ALLOWED'},405);
+    if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
+    const authorization=request.headers.get('Authorization')||'';
+    if(!authorization.startsWith('Bearer ')||authorization.length>16007)return json({error:'UNAUTHENTICATED'},401);
+    try { return json(await accountAccess(await verifier(authorization.slice(7)),env)); }
+    catch(error) {return json({error:error.status===401?'UNAUTHENTICATED':error.status===403?'ACCESS_DENIED':'SERVICE_UNAVAILABLE'},error.status||503);}
+  }
   const managementMatch = /^\/([a-z]+)\/api\/management-summary$/.exec(url.pathname);
   if (managementMatch || url.pathname === '/api/management/access') {
     if (request.method !== 'GET') return json({error:'METHOD_NOT_ALLOWED'},405);

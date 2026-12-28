@@ -1,5 +1,5 @@
 import {auth,observe,login,reset,exit} from './central-auth.js';
-import {centralAccess,openProject,closeLinkedProject} from './central-session.js';
+import {centralAccess,openProject,closeLinkedProject} from './central-session.js?v=2';
 const $=id=>document.getElementById(id);
 let gen=0,access=null,busy=false;
 function msg(value,kind=''){const el=$('login-message');el.textContent=value;el.className=kind;}
