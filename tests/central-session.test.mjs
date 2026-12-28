@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {centralAccess,openProject,closeLinkedProject,PROJECT_TOKEN} from '../public/central-session.js';
+import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFinance,PROJECT_TOKEN} from '../public/central-session.js';
 const user={uid:'employee',getIdToken:async force=>force?'fresh-firebase':'firebase'};
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),m};};
 const native='native-token-example';
@@ -12,10 +12,23 @@ function mock({portal=200,management=403,sso=true,role='UPLOADER',result=true,ui
  return Response.json(result?{ok:true,result:{success:true,token:native,user:{userId:'project-id',role}}}:{ok:false,error:{message:'PORTAL_SSO_DISABLED'}});
  };return {fetcher,calls};
 }
-test('management-only account receives no portal/admin/Project rights; mismatched UID fails closed',async()=>{let m=mock({portal:403,management:200});assert.deepEqual(await centralAccess(user,m.fetcher),{member:false,management:true,admin:false,project:false,projectSso:false,unavailable:false});m=mock({uid:'other'});assert.equal((await centralAccess(user,m.fetcher)).projectSso,false);});
+test('management-only account receives no portal/admin/Project rights; mismatched UID fails closed',async()=>{let m=mock({portal:403,management:200});assert.deepEqual(await centralAccess(user,m.fetcher),{member:false,management:true,admin:false,project:false,projectSso:false,financeSso:false,unavailable:false});m=mock({uid:'other'});assert.equal((await centralAccess(user,m.fetcher)).projectSso,false);});
 test('disabled UI never exchanges; a previously allowed UI still needs native server approval',async()=>{const m=mock({sso:false,result:false});const s=storage();s.setItem(PROJECT_TOKEN,'old-manual');await assert.rejects(openProject(user,{projectSso:false},{fetcher:m.fetcher,storage:s}),/NOT_ENABLED/);assert.equal(m.calls.length,0);await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}),/UNAVAILABLE/);assert.equal(m.calls.length,1);assert.equal(s.getItem(PROJECT_TOKEN),'old-manual');});
 test('Project exchange uses fresh Firebase token only in POST body and stores only native credential',async()=>{const m=mock(),s=storage();assert.equal(await openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}),true);assert.equal(s.getItem(PROJECT_TOKEN),native);assert(!JSON.stringify([...s.m]).includes('firebase'));assert.equal(m.calls.length,1);assert.equal(m.calls[0].path,'/project/api/rpc');assert.equal(await closeLinkedProject(user,{fetcher:m.fetcher,storage:s}),true);assert.equal(s.getItem(PROJECT_TOKEN),null);assert.equal(JSON.parse(m.calls.at(-1).init.body).method,'logoutSession');});
 test('failed native response, unsupported role and changed auth retain manual session',async()=>{for(const opts of [{result:false},{role:'FOREIGN'}]){const m=mock(opts),s=storage();s.setItem(PROJECT_TOKEN,'manual');await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}));assert.equal(s.getItem(PROJECT_TOKEN),'manual');}const m=mock(),s=storage();let count=0;await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s,isCurrent:()=>++count<3}),/CHANGED/);assert.equal(s.getItem(PROJECT_TOKEN),null);assert.equal(JSON.parse(m.calls.at(-1).init.body).method,'logoutSession');});
 test('logout never deletes another account or a manually replaced Project session',async()=>{const m=mock(),s=storage();await openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s});assert.equal(await closeLinkedProject({uid:'other'},{fetcher:m.fetcher,storage:s}),false);s.setItem(PROJECT_TOKEN,'manual-after-sso');assert.equal(await closeLinkedProject(user,{fetcher:m.fetcher,storage:s}),false);assert.equal(s.getItem(PROJECT_TOKEN),'manual-after-sso');assert.equal(m.calls.length,1);});
 
 test('one access request and lost Firebase session fails visibly',async()=>{const m=mock();await centralAccess(user,m.fetcher);assert.equal(m.calls.length,1);assert.equal(m.calls[0].path,'/api/account/access');assert.equal(m.calls[0].init.headers.Authorization,'Bearer firebase');const d=await centralAccess({uid:'employee',getIdToken:async()=>{throw Error('expired');}},m.fetcher);assert.equal(d.unavailable,true);assert.equal(d.projectSso,false);assert.equal(m.calls.length,1);});
+
+test('Finance linking explicitly sends a fresh token plus existing credentials only to same-origin Finance gateway',async()=>{
+ const calls=[],fetcher=async(path,init)=>{const p=JSON.parse(init.body);calls.push(p);assert.equal(path,'/finance/api/finance');assert.equal(init.credentials,'same-origin');return Response.json(p.action==='authPortalLogout'?{signedOut:true}:{user:{id:'native',role:'ADMIN',active:true}});};
+ await assert.rejects(openFinance(user,{financeSso:false},{fetcher}),/NOT_ENABLED/);assert.equal(calls.length,0);
+ await openFinance(user,{financeSso:true},{fetcher,credentials:{email:'finance@example.test',password:'synthetic123'}});
+ assert.deepEqual(calls[0],{action:'authPortalLink',record:{portalToken:'fresh-firebase',email:'finance@example.test',password:'synthetic123',confirmed:true}});
+ await openFinance(user,{financeSso:true},{fetcher});assert.deepEqual(calls[1],{action:'authPortalLogin',record:{portalToken:'fresh-firebase'}});
+ await closeLinkedFinance({fetcher});assert.deepEqual(calls[2],{action:'authPortalLogout'});
+});
+test('Finance server denial, link required and mismatched identity never navigate',async()=>{
+ for(const error of ['PORTAL_LINK_REQUIRED','PORTAL_ACCESS_DENIED','PORTAL_LINK_CONFLICT'])await assert.rejects(openFinance(user,{financeSso:true},{fetcher:async()=>Response.json({error},{status:403})}),new RegExp(error));
+ let checks=0;const calls=[];await assert.rejects(openFinance(user,{financeSso:true},{isCurrent:()=>++checks<3,fetcher:async(path,init)=>{calls.push(JSON.parse(init.body).action);return Response.json({user:{id:'native',role:'ADMIN',active:true},signedOut:true});}}),/CHANGED/);assert.deepEqual(calls,['authPortalLogin','authPortalLogout']);
+});
