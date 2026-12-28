@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.cjs tests/*.test.mjs",
-    "check": "node --check public/app.js && node --check public/_worker.js && node --check public/project-sso.js && node --check integrations/project/21_PortalSsoService.js && node --check integrations/project/portal-login.js && node --check scripts/install-project-sso.mjs && node --check public/admin-api.js && node --check public/admin.js && node --check public/project-links.js && node --check integrations/project/22_PortalAccountService.js && node --check public/management.js && node --check public/management-summary.js"
+    "check": "node --check public/app.js && node --check public/_worker.js && node --check public/project-sso.js && node --check integrations/project/21_PortalSsoService.js && node --check integrations/project/portal-login.js && node --check scripts/install-project-sso.mjs && node --check public/admin-api.js && node --check public/admin.js && node --check public/project-links.js && node --check integrations/project/22_PortalAccountService.js && node --check public/management.js && node --check public/management-summary.js && node --check public/central-auth.js && node --check public/central-session.js && node --check public/account.js && node --check public/portal-home.js"
   },
   "engines": {
     "node": ">=22"
