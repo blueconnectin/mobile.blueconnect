@@ -41,7 +41,7 @@ async function refresh(){
 async function verify(user){
  gen++;loading=false;allowed=false;build();$('dashboard').hidden=true;$('denied').hidden=true;$('login').hidden=!!user;$('logout').hidden=!user;
  if(!user)return;const current=gen;
- try{await request('/api/management/access',user);}catch{if(current===gen){$('denied').hidden=false;$('denied-message').textContent='Akses administrator portal belum dapat diverifikasi. Hubungi pengelola akun atau coba lagi.';}return;}
+ try{await request('/api/management/access',user);}catch{if(current===gen){$('denied').hidden=false;$('denied-message').textContent='Hak akses manajemen belum dapat diverifikasi. Hubungi pengelola akun atau coba lagi.';}return;}
  if(current!==gen)return;allowed=true;$('dashboard').hidden=false;$('period').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());refresh();
 }
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();$('submit').disabled=true;$('login-message').textContent='Memeriksa akun…';try{await setPersistence(auth,browserSessionPersistence);await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);$('password').value='';$('login-message').textContent='';}catch{$('login-message').textContent='Tidak dapat masuk. Periksa email, password dan koneksi.';}finally{$('submit').disabled=false;}});

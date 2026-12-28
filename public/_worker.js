@@ -71,6 +71,32 @@ export function getMember(uid, env) {
     project: member.project?.enabled === true && typeof member.project.userId === 'string' && Boolean(member.project.userId),
     payment: member.payment?.enabled === true };
 }
+// Separate, optional, server-only access for management readers. A verified
+// Firebase token must match BOTH an explicitly configured UID and email.
+// Neither this list nor a matching email grants portal-admin or application access.
+async function requireManagementAccess(claims, env) {
+  const member = await databaseMember(claims.sub, env);
+  if (isPortalAdmin(claims.sub, env)) {
+    if (!member) getMember(claims.sub, env);
+    return;
+  }
+  let readers;
+  try { readers = JSON.parse(env.MANAGEMENT_READERS_JSON || '{}'); }
+  catch { throw failure('ACCESS_DENIED', 403); }
+  const expected = readers && typeof readers === 'object' && !Array.isArray(readers)
+    && Object.hasOwn(readers, claims.sub) ? readers[claims.sub] : null;
+  if (typeof expected !== 'string' || !expected || typeof claims.email !== 'string'
+      || claims.email.toLowerCase() !== expected.toLowerCase()) throw failure('ACCESS_DENIED', 403);
+  // A disabled D1 member is already rejected above. Preserve explicit static
+  // suspension when there is no D1 member, and fail closed on malformed config.
+  if (!member && env.PORTAL_MEMBERS_JSON) {
+    let members;
+    try { members = JSON.parse(env.PORTAL_MEMBERS_JSON); }
+    catch { throw failure('ACCESS_NOT_CONFIGURED', 503); }
+    if (!members || typeof members !== 'object' || Array.isArray(members)) throw failure('ACCESS_NOT_CONFIGURED', 503);
+    if (Object.hasOwn(members, claims.sub) && members[claims.sub]?.active !== true) throw failure('ACCESS_DENIED', 403);
+  }
+}
 function json(value, status = 200) {
   return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
 }
@@ -84,8 +110,7 @@ export async function handle(request, env, verifier = verifyToken) {
     if (!authorization.startsWith('Bearer ') || authorization.length > 16007) return json({error:'UNAUTHENTICATED'},401);
     try {
       const claims = await verifier(authorization.slice(7));
-      await databaseMember(claims.sub,env) || getMember(claims.sub,env);
-      if (!isPortalAdmin(claims.sub,env)) return json({error:'ADMIN_REQUIRED'},403);
+      await requireManagementAccess(claims,env);
       if (!managementMatch) return json({allowed:true});
       if (!MANAGEMENT_SOURCES.includes(managementMatch[1])) return json({error:'NOT_FOUND'},404);
       return json(await managementSummary(request,managementMatch[1]));
