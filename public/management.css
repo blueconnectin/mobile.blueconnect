@@ -25,3 +25,8 @@
  .status{max-width:78px}
  .overview{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+.status{flex-shrink:0;overflow-wrap:normal;white-space:normal}
+.money-metric strong{font-size:clamp(16px,1.6vw,21px);overflow-wrap:normal;white-space:nowrap;letter-spacing:-.35px}
+@media(min-width:561px){.source-card:not(:first-child) .money-metric{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}.source-card:not(:first-child) .money-metric strong{margin-top:0;flex-shrink:0}.source-card:first-child .money-metric{grid-column:auto}}
+@media(max-width:560px){.money-metric{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}.money-metric strong{margin-top:0;flex-shrink:0;font-size:18px}.money-metric span{min-width:0}.status{max-width:90px}.source-title h2{overflow-wrap:normal}}

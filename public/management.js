@@ -18,7 +18,7 @@ function setCard(id,data,error){
  const c=cards.get(id);c.content.replaceChildren();c.status.className='status';c.scope.textContent='';c.link.textContent='Buka aplikasi →';
  if(!data){c.status.textContent=error==='SOURCE_AUTH'?'Perlu login':error==='SOURCE_SCOPE'?'PO belum didukung':'Tidak tersedia';c.status.classList.add('warning');c.content.append(node('p','empty',error==='SOURCE_AUTH'?'Buka aplikasi dan masuk dengan akun yang berwenang, lalu kembali.':error==='SOURCE_SCOPE'?'Periksa PO aktif di aplikasi Project untuk melihat progresnya.':'Data belum terkonfirmasi. Coba muat ulang.'));return;}
  c.status.textContent=data.warning?'Perlu ditinjau':'Terhubung';c.status.classList.add(data.warning?'warning':'ready');c.scope.textContent=data.scope;const metrics=node('div','metrics');
- for(const m of data.metrics){const block=node('div','metric');block.append(node('span','',m.label),node('strong','',format(m.value,m.kind)));metrics.append(block);}c.content.append(metrics);
+ for(const m of data.metrics){const block=node('div',m.kind==='money'?'metric money-metric':'metric');block.append(node('span','',m.label),node('strong','',format(m.value,m.kind)));metrics.append(block);}c.content.append(metrics);
  if(data.chart){const chart=node('div','chart'),max=Math.max(1,...data.chart.values.map(x=>x.value));for(const item of data.chart.values){const row=node('div','bar-row'),p=node('progress');p.max=max;p.value=item.value;p.setAttribute('aria-label',item.label+' '+format(item.value,data.chart.kind));row.append(node('span','',item.label),p);chart.append(row);}c.content.append(chart);}
  if(data.warning)c.content.append(node('p','quality','Sumber menandai data belum lengkap. Periksa di aplikasi asli.'));
 }
