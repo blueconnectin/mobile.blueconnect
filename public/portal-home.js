@@ -1,6 +1,6 @@
 import {auth,observe} from './central-auth.js';
-import {centralAccess,openProject} from './central-session.js?v=2';
-const account=document.getElementById('central-account'),project=document.querySelector('a[href="/project/"]');
+import {centralAccess,openProject,openFinance} from './central-session.js?v=3';
+const account=document.getElementById('central-account'),project=document.querySelector('a[href="/project/"]'),finance=document.querySelector('a[href="/finance/"]');
 let gen=0,access=null,busy=false,pending=null;
 const feedback=document.createElement('p');feedback.className='portal-project-feedback';feedback.setAttribute('role','status');feedback.hidden=true;project.closest('.app-section').append(feedback);
 observe(user=>{const stamp=++gen;access=null;pending=null;feedback.hidden=true;account.firstChild.textContent='Masuk akun BCI ';
@@ -20,5 +20,17 @@ project.addEventListener('click',async e=>{
   if(gen===stamp&&auth.currentUser===user)location.assign('/project/');
  }
  catch{if(gen===stamp){const link=document.createElement('a');link.href='/project/';link.textContent='Gunakan login Project biasa';feedback.replaceChildren('Login terpusat belum berhasil. ',link);}}
+ finally{busy=false;}
+});
+finance.addEventListener('click',async e=>{
+ if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey||!auth.currentUser||(!pending&&access?.financeSso!==true))return;
+ if(access&&access.financeSso!==true)return;
+ e.preventDefault();if(busy)return;busy=true;const user=auth.currentUser,stamp=gen;
+ feedback.hidden=false;feedback.textContent='Menghubungkan akun ke Finance…';
+ try{
+  const result=access||await pending;if(gen!==stamp||auth.currentUser!==user)return;
+  if(result?.financeSso!==true){location.assign('/finance/');return;}
+  await openFinance(user,result,{isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user)location.assign('/finance/');
+ }catch(e){if(gen===stamp){if(e.message==='PORTAL_LINK_REQUIRED'){location.assign('/account.html#finance');return;}const link=document.createElement('a');link.href='/finance/';link.textContent='Gunakan login Finance biasa';feedback.replaceChildren('Login terpusat belum berhasil. ',link);}}
  finally{busy=false;}
 });

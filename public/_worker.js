@@ -113,7 +113,7 @@ async function accountAccess(claims,env) {
   catch(error) { if(error.status!==403&&error.status!==401) unavailable=true; }
   const project=Boolean(member?.project);
   return {uid:claims.sub,member:Boolean(member),management,admin:Boolean(member&&isPortalAdmin(claims.sub,env)),
-    project,projectSso:project&&env.PROJECT_SSO_ENABLED==='true',unavailable};
+    project,projectSso:project&&env.PROJECT_SSO_ENABLED==='true',financeSso:Boolean(member&&env.FINANCE_SSO_ENABLED==='true'),unavailable};
 }
 function json(value, status = 200) {
   return Response.json(value, { status, headers: { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' } });
@@ -151,7 +151,7 @@ export async function handle(request, env, verifier = verifyToken) {
   if (url.pathname === '/finance' || url.pathname.startsWith('/finance/')) return financeGateway(request);
   if (url.pathname === '/invoice' || url.pathname.startsWith('/invoice/')) return invoiceGateway(request);
   if (url.pathname === '/project' || url.pathname.startsWith('/project/')) return projectGateway(request);
-  if (url.pathname === '/api/me' || url.pathname === '/api/project/identity' || url.pathname.startsWith('/api/admin/')) {
+  if (url.pathname === '/api/me' || url.pathname === '/api/project/identity' || url.pathname === '/api/finance/identity' || url.pathname.startsWith('/api/admin/')) {
     if (!url.pathname.startsWith('/api/admin/') && request.method !== 'GET') return json({ error: 'METHOD_NOT_ALLOWED' }, 405);
     const authorization = request.headers.get('Authorization') || '';
     if (!authorization.startsWith('Bearer ') || authorization.length > 16007) return json({ error: 'UNAUTHENTICATED' }, 401);
@@ -159,6 +159,13 @@ export async function handle(request, env, verifier = verifyToken) {
       const claims = await verifier(authorization.slice(7));
       const member = await databaseMember(claims.sub, env) || getMember(claims.sub, env);
       if (url.pathname.startsWith('/api/admin/')) return json(await adminApi(request, env, claims));
+      if(url.pathname==='/api/finance/identity'){
+        if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
+        if(env.FINANCE_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
+        // This is only central membership proof, not Finance permission.
+        // Finance still requires its native, explicit one-to-one link and role.
+        return json({audience:'blueconnect-finance',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp});
+      }
       if (url.pathname === '/api/project/identity') {
         if (env.PROJECT_SSO_ENABLED !== 'true') return json({ error: 'SSO_DISABLED' }, 503);
         if (!member.project) return json({ error: 'ACCESS_DENIED' }, 403);

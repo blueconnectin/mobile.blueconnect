@@ -1,4 +1,4 @@
-import {closeLinkedProject} from './central-session.js';
+import {closeLinkedProject,closeLinkedFinance} from './central-session.js?v=3';
 import { launchProjectSso } from './project-sso.js';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut, sendPasswordResetEmail, setPersistence, browserSessionPersistence } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
@@ -49,7 +49,7 @@ $('reset').addEventListener('click', () => {
     status('Jika email terdaftar, petunjuk reset password akan dikirim. Periksa juga folder spam.');
   });
 });
-$('logout').addEventListener('click', () => perform(async () => { try{await closeLinkedProject(auth.currentUser);}catch{} await signOut(auth); status('Anda sudah keluar dari portal.'); }));
+$('logout').addEventListener('click', () => perform(async () => { await Promise.allSettled([closeLinkedProject(auth.currentUser),closeLinkedFinance()]); await signOut(auth); status('Anda sudah keluar dari portal.'); }));
 let accessGeneration = 0;
 let projectSsoEnabled = false;
 let cancelProjectSso;

@@ -1,17 +1,18 @@
 import {auth,observe,login,reset,exit} from './central-auth.js';
-import {centralAccess,openProject,closeLinkedProject} from './central-session.js?v=2';
+import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFinance} from './central-session.js?v=3';
 const $=id=>document.getElementById(id);
 let gen=0,access=null,busy=false;
 function msg(value,kind=''){const el=$('login-message');el.textContent=value;el.className=kind;}
 function loginBusy(value){$('submit').disabled=value;$('reset-password').disabled=value;}
 async function verify(user){
- const current=++gen;access=null;for(const id of ['management-link','admin-link','project-link','project-fallback'])$(id).hidden=true;
- $('project-feedback').textContent='';$('account').hidden=!user;$('login').hidden=!!user;$('logout').hidden=!user;
+ const current=++gen;access=null;for(const id of ['management-link','admin-link','project-link','project-fallback','finance-link','finance-pair','finance-fallback'])$(id).hidden=true;
+ $('project-feedback').textContent='';$('finance-feedback').textContent='';$('finance-pair-status').textContent='';$('finance-pair-form').reset();$('account').hidden=!user;$('login').hidden=!!user;$('logout').hidden=!user;
  $('identity').textContent=user?.email||'';if(!user)return;
  $('access-status').textContent='Memeriksa akses…';
  const result=await centralAccess(user);
  if(current!==gen||auth.currentUser!==user)return;
  access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
+ $('finance-link').hidden=!result.financeSso;if(result.financeSso&&location.hash==='#finance')showPair();
  $('project-note').textContent=result.projectSso?'Terhubung dengan akun BCI':'Login Project masih terpisah';
  $('access-status').textContent=result.member||result.management?'Akun terverifikasi.':result.unavailable?'Akses belum dapat diperiksa. Coba kembali.':'Akun belum memiliki akses internal. Hubungi administrator.';
 }
@@ -26,5 +27,17 @@ $('project-link').addEventListener('click',async e=>{
  catch{if(gen===stamp){$('project-feedback').textContent='Login terpusat Project belum berhasil.';$('project-fallback').hidden=false;}}
  finally{busy=false;}
 });
-$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{gen++;try{await closeLinkedProject(auth.currentUser);}catch{}await exit();}catch{ $('access-status').textContent='Tidak dapat keluar. Coba lagi.';}finally{busy=false;$('logout').disabled=false;}});
+function showPair(){$('finance-pair').hidden=false;$('finance-fallback').hidden=false;$('finance-pair-status').textContent='';$('finance-email').focus();}
+const financeMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Finance lain. Hubungi administrator Finance untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Finance harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Finance tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Finance biasa tetap dapat digunakan.'})[code]||'Koneksi Finance belum berhasil. Coba kembali atau gunakan login biasa.';
+async function launchFinance(credentials=null){
+ if(busy||access?.financeSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('finance-pair-submit').disabled=true;
+ $('finance-feedback').textContent=credentials?'Memeriksa akun Finance…':'Menghubungkan akun ke Finance…';$('finance-pair-status').textContent='';
+ try{await openFinance(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('finance-pair-form').reset();location.assign('/finance/');}}
+ catch(e){if(gen===stamp){$('finance-feedback').textContent='';$('finance-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showPair();}else if(credentials){$('finance-pair-status').textContent=financeMessage(e.message);}else{$('finance-feedback').textContent=financeMessage(e.message);}}}
+ finally{$('finance-password').value='';$('finance-pair-submit').disabled=false;busy=false;}
+}
+$('finance-link').addEventListener('click',e=>{if(access?.financeSso!==true)return;e.preventDefault();launchFinance();});
+$('finance-pair-form').addEventListener('submit',e=>{e.preventDefault();launchFinance({email:$('finance-email').value.trim(),password:$('finance-password').value});});
+$('finance-pair-cancel').addEventListener('click',()=>{if(busy)return;$('finance-pair-form').reset();$('finance-pair').hidden=true;location.hash='';});
+$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{gen++;await Promise.allSettled([closeLinkedProject(auth.currentUser),closeLinkedFinance()]);await exit();}catch{ $('access-status').textContent='Tidak dapat keluar. Coba lagi.';}finally{busy=false;$('logout').disabled=false;}});
 observe(verify);
