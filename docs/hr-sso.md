@@ -1,0 +1,7 @@
+# HR SSO
+- Default off unless HR_SSO_ENABLED is exactly true in production.
+- Central verified active BCI member + explicit native HR email/password proof once. No accounts or roles are automatically created or mapped by email. Native ADMIN requires a central admin; HR, employee, manager, and Finance reviewer keep the exact existing native role and employee binding.
+- Central token goes only in HTTPS POST to the fixed native gateway and server verification call to /api/hr/identity. No native session token is returned to JavaScript. Cookie stays scoped to /hr/.
+- HR administrator can revoke a link; existing linked sessions then fail, while manual login remains available. Central logout only closes a linked HR session, not a manual one. Disabling native account, changing password or limited role, or deactivating the bound employee continues to invalidate applicable sessions. Central membership removal stops new exchanges; existing linked sessions remain bounded by the native eight-hour lifetime or link revocation.
+- HR Apps Script needs script.external_request scope for the exact identity callback. Authorize via the owner if required; verify authConfig and protected endpoints before enabling the feature. Keep the old deployment available until tested. Turn HR_SSO_ENABLED off for rollback without removing links or HR data.
+- No spreadsheet changes occur until explicit pairing; then Portal_HR_Links and a session metadata column are added. No employee, attendance, payroll, or permissions data is rewritten.

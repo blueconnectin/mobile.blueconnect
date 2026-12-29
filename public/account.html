@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#194a99">
-<title>Akun BCI</title><link rel="stylesheet" href="/management.css?v=4"><link rel="stylesheet" href="/account.css?v=2"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest">
+<title>Akun BCI</title><link rel="stylesheet" href="/management.css?v=4"><link rel="stylesheet" href="/account.css?v=3"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest">
 </head>
 <body>
 <header class="topbar"><a href="/" class="brand"><img src="/icons/bci-mark-v5.webp" width="42" height="42" alt=""><span>Blue Connect<span class="brand-sub">Layanan Internal BCI</span></span></a><div class="top-actions"><a href="/">‹ Aplikasi</a><button id="logout" class="outline" hidden>Keluar</button></div></header>
@@ -32,6 +32,7 @@
   <a id="management-link" href="/management.html" hidden><strong>Dashboard Manajemen</strong><span>Akses manajemen terverifikasi</span><span aria-hidden="true">›</span></a>
   <a id="admin-link" href="/admin.html" hidden><strong>Manajemen Pengguna</strong><span>Kelola akses akun yang terdaftar</span><span aria-hidden="true">›</span></a>
   <a id="finance-link" href="/finance/" hidden><strong>Finance</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
+  <a id="hr-link" href="/hr/" hidden><strong>Kepegawaian</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
   <a id="project-link" href="/project/" hidden><strong>Project</strong><span id="project-note">Login aplikasi</span><span aria-hidden="true">›</span></a>
  </div>
  <p id="project-feedback" role="status" aria-live="polite"></p><a id="project-fallback" href="/project/" hidden>Masuk ke Project dengan cara biasa</a>
@@ -47,8 +48,20 @@
   <p id="finance-pair-status" role="status" aria-live="polite"></p>
  </section>
  <a id="finance-fallback" href="/finance/" hidden>Masuk Finance dengan cara biasa</a>
+ <p id="hr-feedback" role="status" aria-live="polite"></p>
+ <section id="hr-pair" class="finance-pair" aria-labelledby="hr-pair-title" hidden>
+  <h2 id="hr-pair-title">Hubungkan akun HR</h2>
+  <p>Masukkan akun HR yang sudah Anda miliki satu kali. Hak akses dan password HR tidak berubah.</p>
+  <form id="hr-pair-form">
+   <label for="hr-email">Email HR</label><input id="hr-email" type="email" autocomplete="username" required placeholder="Email yang terdaftar di HR">
+   <label for="hr-password">Password HR</label><input id="hr-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="Password HR">
+   <div class="finance-pair-actions"><button id="hr-pair-submit" type="submit" class="primary">Hubungkan &amp; masuk</button><button id="hr-pair-cancel" type="button" class="outline">Batal</button></div>
+  </form>
+  <p id="hr-pair-status" role="status" aria-live="polite"></p>
+ </section>
+ <a id="hr-fallback" href="/hr/" hidden>Masuk HR dengan cara biasa</a>
  <p class="account-detail">Integrasi satu login diterapkan bertahap. Aplikasi yang belum terhubung tetap menggunakan login masing-masing.</p>
  <a class="primary account-return" href="/">Buka Layanan Internal BCI →</a>
  <p class="account-detail">Keluar dari akun BCI tidak otomatis menutup sesi aplikasi lama yang dibuka terpisah.</p>
 </section>
-</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=3"></script></body></html>
+</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=4"></script></body></html>

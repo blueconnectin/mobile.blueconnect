@@ -4,7 +4,7 @@ export const PROJECT_TOKEN='MOBILE_PROJECT_SESSION_TOKEN';
 const PROJECT_LINK_MARK='BCI_CENTRAL_PROJECT_LINK_V1';
 const roleSet=new Set(['ADMIN','UPLOADER','OPERATOR','SUPERVISOR','PLANNING','PROJEK']);
 const safeJson=async response=>{try{return await response.json();}catch{return null;}};
-const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,unavailable});
+const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,unavailable});
 export async function centralAccess(user,fetcher=fetch){
  if(!user||!user.uid)return denied(false);
  try {
@@ -15,7 +15,7 @@ export async function centralAccess(user,fetcher=fetch){
   if(data?.uid!==user.uid)return denied(true);
   const member=data.member===true,project=member&&data.project===true;
   return {member,management:data.management===true,admin:member&&data.admin===true,project,
-    projectSso:project&&data.projectSso===true,financeSso:member&&data.financeSso===true,unavailable:data.unavailable===true};
+    projectSso:project&&data.projectSso===true,financeSso:member&&data.financeSso===true,hrSso:member&&data.hrSso===true,unavailable:data.unavailable===true};
  }catch{return denied(true);}
 }
 const fingerprint=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -79,4 +79,25 @@ export async function openFinance(user,access,{fetcher=fetch,credentials=null,is
 export async function closeLinkedFinance({fetcher=fetch}={}){
  // Server only closes Finance cookies issued from the linked SSO flow.
  try{return (await financeRpc('authPortalLogout',null,fetcher,8000)).signedOut===true;}catch{return false;}
+}
+
+// HR uses its original HttpOnly scoped cookie; the native token is never
+// returned to JS. Pairing requires explicit existing HR credentials once.
+async function hrRpc(action,record,fetcher=fetch,timeout=85000){
+ const response=await fetcher('/hr/api/hr',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...(record?{record}:{})}),credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(timeout)});
+ const data=await safeJson(response);if(!response.ok||!data)throw Error(typeof data?.error==='string'&&/^[A-Z_]{1,60}$/.test(data.error)?data.error:'HR_SESSION_UNAVAILABLE');return data;
+}
+export async function openHR(user,access,{fetcher=fetch,credentials=null,isCurrent=()=>true}={}){
+ if(!user||access?.hrSso!==true||!isCurrent())throw Error('HR_SSO_NOT_ENABLED');
+ const portalToken=await user.getIdToken(true);
+ if(!isCurrent())throw Error('HR_SESSION_CHANGED');
+ const record=credentials?{portalToken,email:credentials.email,password:credentials.password,confirmed:true}:{portalToken};
+ const data=await hrRpc(credentials?'authPortalLink':'authPortalLogin',record,fetcher);
+ if(!isCurrent()){await closeLinkedHR({fetcher});throw Error('HR_SESSION_CHANGED');}
+ if(!data.user?.id||!['ADMIN','HR','EMPLOYEE','MANAGER','FINANCE'].includes(data.user.role)||data.user.active!==true){await closeLinkedHR({fetcher});throw Error('HR_SESSION_UNAVAILABLE');}
+ return true;
+}
+export async function closeLinkedHR({fetcher=fetch}={}){
+ // Server only closes HR cookies issued from the linked SSO flow.
+ try{return (await hrRpc('authPortalLogout',null,fetcher,8000)).signedOut===true;}catch{return false;}
 }
