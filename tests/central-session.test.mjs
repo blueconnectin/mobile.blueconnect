@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
-import {centralAccess,openProject,closeLinkedProject,openFinance,openHR,openGudang,openPayment,closeLinkedPayment,closeLinkedFinance,PROJECT_TOKEN} from '../public/central-session.js';
+import {centralAccess,openProject,closeLinkedProject,openFinance,openHR,openGudang,openPayment,closeLinkedPayment,openAdministrasi,closeLinkedAdministrasi,closeLinkedFinance,PROJECT_TOKEN} from '../public/central-session.js';
 const user={uid:'employee',getIdToken:async force=>force?'fresh-firebase':'firebase'};
 const storage=()=>{const m=new Map();return {getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k),m};};
 const native='native-token-example';
@@ -12,7 +12,7 @@ function mock({portal=200,management=403,sso=true,role='UPLOADER',result=true,ui
  return Response.json(result?{ok:true,result:{success:true,token:native,user:{userId:'project-id',role}}}:{ok:false,error:{message:'PORTAL_SSO_DISABLED'}});
  };return {fetcher,calls};
 }
-test('management-only account receives no portal/admin/Project rights; mismatched UID fails closed',async()=>{let m=mock({portal:403,management:200});assert.deepEqual(await centralAccess(user,m.fetcher),{member:false,management:true,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,paymentSso:false,unavailable:false});m=mock({uid:'other'});assert.equal((await centralAccess(user,m.fetcher)).projectSso,false);});
+test('management-only account receives no portal/admin/Project rights; mismatched UID fails closed',async()=>{let m=mock({portal:403,management:200});assert.deepEqual(await centralAccess(user,m.fetcher),{member:false,management:true,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,paymentSso:false,administrasiSso:false,unavailable:false});m=mock({uid:'other'});assert.equal((await centralAccess(user,m.fetcher)).projectSso,false);});
 test('disabled UI never exchanges; a previously allowed UI still needs native server approval',async()=>{const m=mock({sso:false,result:false});const s=storage();s.setItem(PROJECT_TOKEN,'old-manual');await assert.rejects(openProject(user,{projectSso:false},{fetcher:m.fetcher,storage:s}),/NOT_ENABLED/);assert.equal(m.calls.length,0);await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}),/UNAVAILABLE/);assert.equal(m.calls.length,1);assert.equal(s.getItem(PROJECT_TOKEN),'old-manual');});
 test('Project exchange uses fresh Firebase token only in POST body and stores only native credential',async()=>{const m=mock(),s=storage();assert.equal(await openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}),true);assert.equal(s.getItem(PROJECT_TOKEN),native);assert(!JSON.stringify([...s.m]).includes('firebase'));assert.equal(m.calls.length,1);assert.equal(m.calls[0].path,'/project/api/rpc');assert.equal(await closeLinkedProject(user,{fetcher:m.fetcher,storage:s}),true);assert.equal(s.getItem(PROJECT_TOKEN),null);assert.equal(JSON.parse(m.calls.at(-1).init.body).method,'logoutSession');});
 test('failed native response, unsupported role and changed auth retain manual session',async()=>{for(const opts of [{result:false},{role:'FOREIGN'}]){const m=mock(opts),s=storage();s.setItem(PROJECT_TOKEN,'manual');await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s}));assert.equal(s.getItem(PROJECT_TOKEN),'manual');}const m=mock(),s=storage();let count=0;await assert.rejects(openProject(user,{projectSso:true},{fetcher:m.fetcher,storage:s,isCurrent:()=>++count<3}),/CHANGED/);assert.equal(s.getItem(PROJECT_TOKEN),null);assert.equal(JSON.parse(m.calls.at(-1).init.body).method,'logoutSession');});
@@ -45,4 +45,12 @@ test('Payment pairing sends existing credentials to Invoice gateway only and den
  await openPayment(user,{paymentSso:true},{fetcher});assert.deepEqual(calls[1],{path:'/invoice/api/auth/bci-login',body:{portalToken:'fresh-firebase'}});
  assert.equal(await closeLinkedPayment({fetcher}),true);assert.equal(calls[2].path,'/invoice/api/auth/bci-logout');
  await assert.rejects(openPayment(user,{paymentSso:true},{fetcher:async()=>Response.json({user:{id:'native',role:'PEMOHON',active:true}})}),/UNAVAILABLE/);
+});
+
+test('Administrasi pairing retains native ADMIN/STAF and requires previous account credentials',async()=>{
+ const calls=[],fetcher=async(path,init)=>{calls.push({path,body:JSON.parse(init.body)});return Response.json(calls.at(-1).body.action==='authPortalLogout'?{signedOut:true}:{user:{id:'native',role:'STAF',active:true}});};
+ await assert.rejects(openAdministrasi(user,{administrasiSso:false},{fetcher}),/NOT_ENABLED/);assert.equal(calls.length,0);
+ await openAdministrasi(user,{administrasiSso:true},{fetcher,credentials:{email:'staff@example.test',password:'Synthetic123'}});
+ assert.deepEqual(calls[0],{path:'/administrasi/api/admin',body:{action:'authPortalLink',record:{portalToken:'fresh-firebase',email:'staff@example.test',password:'Synthetic123',confirmed:true}}});
+ await openAdministrasi(user,{administrasiSso:true},{fetcher});assert.equal(calls[1].body.action,'authPortalLogin');assert.equal(await closeLinkedAdministrasi({fetcher}),true);
 });
