@@ -10,7 +10,7 @@ const verify=async()=>claims;
 async function expectedAccess(config){
  const me=await handle(request('/api/me'),config,verify),mgmt=await handle(request('/api/management/access'),config,verify);
  const p=me.ok?await me.json():null;
- return {uid,member:me.ok,management:mgmt.ok,admin:p?.admin===true,project:p?.apps?.project===true,projectSso:p?.sso?.project===true,financeSso:me.ok&&config.FINANCE_SSO_ENABLED==='true',hrSso:me.ok&&config.HR_SSO_ENABLED==='true',unavailable:![200,401,403].includes(me.status)||![200,401,403].includes(mgmt.status)};
+ return {uid,member:me.ok,management:mgmt.ok,admin:p?.admin===true,project:p?.apps?.project===true,projectSso:p?.sso?.project===true,financeSso:me.ok&&config.FINANCE_SSO_ENABLED==='true',hrSso:me.ok&&config.HR_SSO_ENABLED==='true',gudangSso:me.ok&&config.GUDANG_SSO_ENABLED==='true',unavailable:![200,401,403].includes(me.status)||![200,401,403].includes(mgmt.status)};
 }
 const variants=[
  env,{...env,FINANCE_SSO_ENABLED:'true'},{...env,PROJECT_SSO_ENABLED:'false'},{...env,PORTAL_ADMIN_UIDS:'["employee"]'},
@@ -63,4 +63,15 @@ test('HR identity is a central membership assertion only; dedicated management r
  const acct=await handle(request('/api/account/access'),managementOnly,verify);const d=await acct.json();assert.equal(d.management,true);assert.equal(d.hrSso,false);
  assert.equal((await handle(request('/api/hr/identity?uid=other'),enabled,verify)).status,403);
  assert.equal((await handle(request('/api/hr/identity',{Origin:'https://evil.example'}),enabled,verify)).status,403);
+});
+
+test('Gudang identity is a central membership assertion only; dedicated management reader cannot exchange',async()=>{
+ const enabled={...env,GUDANG_SSO_ENABLED:'true',PORTAL_ADMIN_UIDS:'["employee"]'};
+ const r=await handle(request('/api/gudang/identity'),enabled,verify);assert.equal(r.status,200);assert.deepEqual(await r.json(),{audience:'blueconnect-gudang',uid,portalAdmin:true,expiresAt:claims.exp});
+ assert.equal((await handle(request('/api/gudang/identity'),env,verify)).status,503);
+ const managementOnly={...reader,PORTAL_MEMBERS_JSON:'{}',GUDANG_SSO_ENABLED:'true'};
+ assert.equal((await handle(request('/api/gudang/identity'),managementOnly,verify)).status,403);
+ const acct=await handle(request('/api/account/access'),managementOnly,verify);const d=await acct.json();assert.equal(d.management,true);assert.equal(d.gudangSso,false);
+ assert.equal((await handle(request('/api/gudang/identity?uid=other'),enabled,verify)).status,403);
+ assert.equal((await handle(request('/api/gudang/identity',{Origin:'https://evil.example'}),enabled,verify)).status,403);
 });
