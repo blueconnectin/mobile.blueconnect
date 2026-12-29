@@ -10,7 +10,7 @@ const verify=async()=>claims;
 async function expectedAccess(config){
  const me=await handle(request('/api/me'),config,verify),mgmt=await handle(request('/api/management/access'),config,verify);
  const p=me.ok?await me.json():null;
- return {uid,member:me.ok,management:mgmt.ok,admin:p?.admin===true,project:p?.apps?.project===true,projectSso:p?.sso?.project===true,financeSso:me.ok&&config.FINANCE_SSO_ENABLED==='true',hrSso:me.ok&&config.HR_SSO_ENABLED==='true',gudangSso:me.ok&&config.GUDANG_SSO_ENABLED==='true',paymentSso:me.ok&&config.PAYMENT_SSO_ENABLED==='true',unavailable:![200,401,403].includes(me.status)||![200,401,403].includes(mgmt.status)};
+ return {uid,member:me.ok,management:mgmt.ok,admin:p?.admin===true,project:p?.apps?.project===true,projectSso:p?.sso?.project===true,financeSso:me.ok&&config.FINANCE_SSO_ENABLED==='true',hrSso:me.ok&&config.HR_SSO_ENABLED==='true',gudangSso:me.ok&&config.GUDANG_SSO_ENABLED==='true',paymentSso:me.ok&&config.PAYMENT_SSO_ENABLED==='true',administrasiSso:me.ok&&config.ADMINISTRASI_SSO_ENABLED==='true',unavailable:![200,401,403].includes(me.status)||![200,401,403].includes(mgmt.status)};
 }
 const variants=[
  env,{...env,FINANCE_SSO_ENABLED:'true'},{...env,PROJECT_SSO_ENABLED:'false'},{...env,PORTAL_ADMIN_UIDS:'["employee"]'},
@@ -85,4 +85,15 @@ test('Payment identity validates central membership without assigning native rol
  assert.equal((await (await handle(request('/api/account/access'),managementOnly,verify)).json()).paymentSso,false);
  assert.equal((await handle(request('/api/payment/identity?uid=other'),enabled,verify)).status,403);
  assert.equal((await handle(request('/api/payment/identity',{Origin:'https://evil.example'}),enabled,verify)).status,403);
+});
+
+test('Administrasi identity validates central membership without assigning native roles; management-only cannot exchange',async()=>{
+ const enabled={...env,ADMINISTRASI_SSO_ENABLED:'true',PORTAL_ADMIN_UIDS:'["employee"]'};
+ const r=await handle(request('/api/administrasi/identity'),enabled,verify);assert.equal(r.status,200);assert.deepEqual(await r.json(),{audience:'blueconnect-administrasi',uid,portalAdmin:true,expiresAt:claims.exp});
+ assert.equal((await handle(request('/api/administrasi/identity'),env,verify)).status,503);
+ const managementOnly={...reader,PORTAL_MEMBERS_JSON:'{}',ADMINISTRASI_SSO_ENABLED:'true'};
+ assert.equal((await handle(request('/api/administrasi/identity'),managementOnly,verify)).status,403);
+ assert.equal((await (await handle(request('/api/account/access'),managementOnly,verify)).json()).administrasiSso,false);
+ assert.equal((await handle(request('/api/administrasi/identity?uid=other'),enabled,verify)).status,403);
+ assert.equal((await handle(request('/api/administrasi/identity',{Origin:'https://evil.example'}),enabled,verify)).status,403);
 });

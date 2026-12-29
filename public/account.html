@@ -35,6 +35,7 @@
   <a id="hr-link" href="/hr/" hidden><strong>Kepegawaian</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
   <a id="gudang-link" href="/gudang/" hidden><strong>Gudang &amp; Material</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
   <a id="payment-link" href="/invoice/" hidden><strong>Payment / Invoice</strong><span>Akses internal dengan Akun BCI</span><span aria-hidden="true">›</span></a>
+  <a id="administrasi-link" href="/administrasi/" hidden><strong>Administrasi</strong><span>Akses internal dengan Akun BCI</span><span aria-hidden="true">›</span></a>
   <a id="project-link" href="/project/" hidden><strong>Project</strong><span id="project-note">Login aplikasi</span><span aria-hidden="true">›</span></a>
  </div>
  <p id="project-feedback" role="status" aria-live="polite"></p><a id="project-fallback" href="/project/" hidden>Masuk ke Project dengan cara biasa</a>
@@ -74,6 +75,18 @@
   <p id="gudang-pair-status" role="status" aria-live="polite"></p>
  </section>
  <a id="gudang-fallback" href="/gudang/" hidden>Masuk Gudang dengan cara biasa</a>
+ <p id="administrasi-feedback" role="status" aria-live="polite"></p>
+ <section id="administrasi-pair" class="finance-pair" aria-labelledby="administrasi-pair-title" hidden>
+  <h2 id="administrasi-pair-title">Hubungkan akun Administrasi</h2>
+  <p>Masukkan akun Administrasi yang sudah Anda miliki satu kali. Hak akses dan password Administrasi tidak berubah.</p>
+  <form id="administrasi-pair-form">
+   <label for="administrasi-email">Email Administrasi</label><input id="administrasi-email" type="email" autocomplete="username" required placeholder="Email yang terdaftar di Administrasi">
+   <label for="administrasi-password">Password Administrasi</label><input id="administrasi-password" type="password" autocomplete="current-password" minlength="8" maxlength="128" required placeholder="Password Administrasi">
+   <div class="finance-pair-actions"><button id="administrasi-pair-submit" type="submit" class="primary">Hubungkan &amp; masuk</button><button id="administrasi-pair-cancel" type="button" class="outline">Batal</button></div>
+  </form>
+  <p id="administrasi-pair-status" role="status" aria-live="polite"></p>
+ </section>
+ <a id="administrasi-fallback" href="/administrasi/" hidden>Masuk Administrasi dengan cara biasa</a>
  <p id="payment-feedback" role="status" aria-live="polite"></p>
  <section id="payment-pair" class="finance-pair" aria-labelledby="payment-pair-title" hidden>
   <h2 id="payment-pair-title">Hubungkan akun Payment</h2>
@@ -90,4 +103,4 @@
  <a class="primary account-return" href="/">Buka Layanan Internal BCI →</a>
  <p class="account-detail">Keluar dari akun BCI tidak otomatis menutup sesi aplikasi lama yang dibuka terpisah.</p>
 </section>
-</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=6"></script></body></html>
+</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=7"></script></body></html>
