@@ -4,7 +4,7 @@ export const PROJECT_TOKEN='MOBILE_PROJECT_SESSION_TOKEN';
 const PROJECT_LINK_MARK='BCI_CENTRAL_PROJECT_LINK_V1';
 const roleSet=new Set(['ADMIN','UPLOADER','OPERATOR','SUPERVISOR','PLANNING','PROJEK']);
 const safeJson=async response=>{try{return await response.json();}catch{return null;}};
-const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,unavailable});
+const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,paymentSso:false,unavailable});
 export async function centralAccess(user,fetcher=fetch){
  if(!user||!user.uid)return denied(false);
  try {
@@ -15,7 +15,7 @@ export async function centralAccess(user,fetcher=fetch){
   if(data?.uid!==user.uid)return denied(true);
   const member=data.member===true,project=member&&data.project===true;
   return {member,management:data.management===true,admin:member&&data.admin===true,project,
-    projectSso:project&&data.projectSso===true,financeSso:member&&data.financeSso===true,hrSso:member&&data.hrSso===true,gudangSso:member&&data.gudangSso===true,unavailable:data.unavailable===true};
+    projectSso:project&&data.projectSso===true,financeSso:member&&data.financeSso===true,hrSso:member&&data.hrSso===true,gudangSso:member&&data.gudangSso===true,paymentSso:member&&data.paymentSso===true,unavailable:data.unavailable===true};
  }catch{return denied(true);}
 }
 const fingerprint=async token=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -121,4 +121,22 @@ export async function openGudang(user,access,{fetcher=fetch,credentials=null,isC
 export async function closeLinkedGudang({fetcher=fetch}={}){
  // Server only closes Gudang cookies issued from the linked SSO flow.
  try{return (await gudangRpc('authPortalLogout',null,fetcher,8000)).signedOut===true;}catch{return false;}
+}
+
+// Only explicit internal Payment accounts can pair. Applicants use ordinary Invoice login.
+async function paymentRpc(action,body,fetcher=fetch,timeout=85000){
+ const response=await fetcher('/invoice/api/auth/bci-'+action,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{}),credentials:'same-origin',cache:'no-store',signal:AbortSignal.timeout(timeout)});
+ const data=await safeJson(response);if(!response.ok||!data)throw Error(typeof data?.error==='string'&&/^[A-Z_]{1,60}$/.test(data.error)?data.error:'PAYMENT_SESSION_UNAVAILABLE');return data;
+}
+export async function openPayment(user,access,{fetcher=fetch,credentials=null,isCurrent=()=>true}={}){
+ if(!user||access?.paymentSso!==true||!isCurrent())throw Error('PAYMENT_SSO_NOT_ENABLED');
+ const portalToken=await user.getIdToken(true);if(!isCurrent())throw Error('PAYMENT_SESSION_CHANGED');
+ const input=credentials?{portalToken,email:credentials.email,password:credentials.password,confirmed:true}:{portalToken};
+ const data=await paymentRpc(credentials?'link':'login',input,fetcher);
+ if(!isCurrent()){await closeLinkedPayment({fetcher});throw Error('PAYMENT_SESSION_CHANGED');}
+ if(!data.user?.id||!['ADMIN','FINANCE'].includes(data.user.role)||data.user.active!==true){await closeLinkedPayment({fetcher});throw Error('PAYMENT_SESSION_UNAVAILABLE');}
+ return true;
+}
+export async function closeLinkedPayment({fetcher=fetch}={}){
+ try{return (await paymentRpc('logout',null,fetcher,8000)).signedOut===true;}catch{return false;}
 }

@@ -34,6 +34,7 @@
   <a id="finance-link" href="/finance/" hidden><strong>Finance</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
   <a id="hr-link" href="/hr/" hidden><strong>Kepegawaian</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
   <a id="gudang-link" href="/gudang/" hidden><strong>Gudang &amp; Material</strong><span>Gunakan akun BCI yang terhubung</span><span aria-hidden="true">›</span></a>
+  <a id="payment-link" href="/invoice/" hidden><strong>Payment / Invoice</strong><span>Akses internal dengan Akun BCI</span><span aria-hidden="true">›</span></a>
   <a id="project-link" href="/project/" hidden><strong>Project</strong><span id="project-note">Login aplikasi</span><span aria-hidden="true">›</span></a>
  </div>
  <p id="project-feedback" role="status" aria-live="polite"></p><a id="project-fallback" href="/project/" hidden>Masuk ke Project dengan cara biasa</a>
@@ -73,8 +74,20 @@
   <p id="gudang-pair-status" role="status" aria-live="polite"></p>
  </section>
  <a id="gudang-fallback" href="/gudang/" hidden>Masuk Gudang dengan cara biasa</a>
+ <p id="payment-feedback" role="status" aria-live="polite"></p>
+ <section id="payment-pair" class="finance-pair" aria-labelledby="payment-pair-title" hidden>
+  <h2 id="payment-pair-title">Hubungkan akun Payment</h2>
+  <p>Gunakan akun Admin atau Finance Payment yang sudah terdaftar. Pemohon tetap masuk melalui Invoice seperti biasa.</p>
+  <form id="payment-pair-form">
+   <label for="payment-email">Email Payment</label><input id="payment-email" type="email" autocomplete="username" required placeholder="Email yang terdaftar di Payment">
+   <label for="payment-password">Password Payment</label><input id="payment-password" type="password" autocomplete="current-password" minlength="6" maxlength="128" required placeholder="Password Payment">
+   <div class="finance-pair-actions"><button id="payment-pair-submit" type="submit" class="primary">Hubungkan &amp; masuk</button><button id="payment-pair-cancel" type="button" class="outline">Batal</button></div>
+  </form>
+  <p id="payment-pair-status" role="status" aria-live="polite"></p>
+ </section>
+ <a id="payment-fallback" href="/invoice/" hidden>Masuk Payment dengan cara biasa</a>
  <p class="account-detail">Integrasi satu login diterapkan bertahap. Aplikasi yang belum terhubung tetap menggunakan login masing-masing.</p>
  <a class="primary account-return" href="/">Buka Layanan Internal BCI →</a>
  <p class="account-detail">Keluar dari akun BCI tidak otomatis menutup sesi aplikasi lama yang dibuka terpisah.</p>
 </section>
-</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=5"></script></body></html>
+</main><footer>PT Blue Connect Indonesia</footer><script type="module" src="/account.js?v=6"></script></body></html>
