@@ -1,12 +1,12 @@
 import {auth,observe,login,reset,exit} from './central-auth.js';
-import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFinance,openHR,closeLinkedHR} from './central-session.js?v=4';
+import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFinance,openHR,closeLinkedHR,openGudang,closeLinkedGudang} from './central-session.js?v=5';
 const $=id=>document.getElementById(id);
 let gen=0,access=null,busy=false;
 function msg(value,kind=''){const el=$('login-message');el.textContent=value;el.className=kind;}
 function loginBusy(value){$('submit').disabled=value;$('reset-password').disabled=value;}
 async function verify(user){
- const current=++gen;access=null;for(const id of ['management-link','admin-link','project-link','project-fallback','finance-link','finance-pair','finance-fallback','hr-link','hr-pair','hr-fallback'])$(id).hidden=true;
- $('project-feedback').textContent='';$('finance-feedback').textContent='';$('finance-pair-status').textContent='';$('finance-pair-form').reset();$('hr-feedback').textContent='';$('hr-pair-status').textContent='';$('hr-pair-form').reset();$('account').hidden=!user;$('login').hidden=!!user;$('logout').hidden=!user;
+ const current=++gen;access=null;for(const id of ['management-link','admin-link','project-link','project-fallback','finance-link','finance-pair','finance-fallback','hr-link','hr-pair','hr-fallback','gudang-link','gudang-pair','gudang-fallback'])$(id).hidden=true;
+ $('project-feedback').textContent='';$('finance-feedback').textContent='';$('finance-pair-status').textContent='';$('finance-pair-form').reset();$('hr-feedback').textContent='';$('hr-pair-status').textContent='';$('hr-pair-form').reset();$('gudang-feedback').textContent='';$('gudang-pair-status').textContent='';$('gudang-pair-form').reset();$('account').hidden=!user;$('login').hidden=!!user;$('logout').hidden=!user;
  $('identity').textContent=user?.email||'';if(!user)return;
  $('access-status').textContent='Memeriksa akses…';
  const result=await centralAccess(user);
@@ -14,6 +14,7 @@ async function verify(user){
  access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
  $('finance-link').hidden=!result.financeSso;if(result.financeSso&&location.hash==='#finance')showPair();
  $('hr-link').hidden=!result.hrSso;if(result.hrSso&&location.hash==='#hr')showHRPair();
+ $('gudang-link').hidden=!result.gudangSso;if(result.gudangSso&&location.hash==='#gudang')showGudangPair();
  $('project-note').textContent=result.projectSso?'Terhubung dengan akun BCI':'Login Project masih terpisah';
  $('access-status').textContent=result.member||result.management?'Akun terverifikasi.':result.unavailable?'Akses belum dapat diperiksa. Coba kembali.':'Akun belum memiliki akses internal. Hubungi administrator.';
 }
@@ -28,7 +29,7 @@ $('project-link').addEventListener('click',async e=>{
  catch{if(gen===stamp){$('project-feedback').textContent='Login terpusat Project belum berhasil.';$('project-fallback').hidden=false;}}
  finally{busy=false;}
 });
-function showPair(){$('hr-pair-form').reset();$('hr-pair').hidden=true;$('finance-pair').hidden=false;$('finance-fallback').hidden=false;$('finance-pair-status').textContent='';$('finance-email').focus();}
+function showPair(){$('gudang-pair-form').reset();$('gudang-pair').hidden=true;$('hr-pair-form').reset();$('hr-pair').hidden=true;$('finance-pair').hidden=false;$('finance-fallback').hidden=false;$('finance-pair-status').textContent='';$('finance-email').focus();}
 const financeMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Finance lain. Hubungi administrator Finance untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Finance harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Finance tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Finance biasa tetap dapat digunakan.'})[code]||'Koneksi Finance belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchFinance(credentials=null){
  if(busy||access?.financeSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('finance-pair-submit').disabled=true;
@@ -40,7 +41,7 @@ async function launchFinance(credentials=null){
 $('finance-link').addEventListener('click',e=>{if(access?.financeSso!==true)return;e.preventDefault();launchFinance();});
 $('finance-pair-form').addEventListener('submit',e=>{e.preventDefault();launchFinance({email:$('finance-email').value.trim(),password:$('finance-password').value});});
 $('finance-pair-cancel').addEventListener('click',()=>{if(busy)return;$('finance-pair-form').reset();$('finance-pair').hidden=true;location.hash='';});
-function showHRPair(){$('finance-pair-form').reset();$('finance-pair').hidden=true;$('hr-pair').hidden=false;$('hr-fallback').hidden=false;$('hr-pair-status').textContent='';$('hr-email').focus();}
+function showHRPair(){$('gudang-pair-form').reset();$('gudang-pair').hidden=true;$('finance-pair-form').reset();$('finance-pair').hidden=true;$('hr-pair').hidden=false;$('hr-fallback').hidden=false;$('hr-pair-status').textContent='';$('hr-email').focus();}
 const hrMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau HR lain. Hubungi administrator HR untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin HR harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password HR tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login HR biasa tetap dapat digunakan.'})[code]||'Koneksi HR belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchHR(credentials=null){
  if(busy||access?.hrSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('hr-pair-submit').disabled=true;
@@ -52,5 +53,17 @@ async function launchHR(credentials=null){
 $('hr-link').addEventListener('click',e=>{if(access?.hrSso!==true)return;e.preventDefault();launchHR();});
 $('hr-pair-form').addEventListener('submit',e=>{e.preventDefault();launchHR({email:$('hr-email').value.trim(),password:$('hr-password').value});});
 $('hr-pair-cancel').addEventListener('click',()=>{if(busy)return;$('hr-pair-form').reset();$('hr-pair').hidden=true;location.hash='';});
-$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{gen++;await Promise.allSettled([closeLinkedProject(auth.currentUser),closeLinkedFinance(),closeLinkedHR()]);await exit();}catch{ $('access-status').textContent='Tidak dapat keluar. Coba lagi.';}finally{busy=false;$('logout').disabled=false;}});
+function showGudangPair(){$('hr-pair-form').reset();$('hr-pair').hidden=true;$('finance-pair-form').reset();$('finance-pair').hidden=true;$('gudang-pair').hidden=false;$('gudang-fallback').hidden=false;$('gudang-pair-status').textContent='';$('gudang-email').focus();}
+const gudangMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Gudang lain. Hubungi administrator Gudang untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Gudang harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Gudang tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Gudang biasa tetap dapat digunakan.'})[code]||'Koneksi Gudang belum berhasil. Coba kembali atau gunakan login biasa.';
+async function launchGudang(credentials=null){
+ if(busy||access?.gudangSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('gudang-pair-submit').disabled=true;
+ $('gudang-feedback').textContent=credentials?'Memeriksa akun Gudang…':'Menghubungkan akun ke Gudang…';$('gudang-pair-status').textContent='';
+ try{await openGudang(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('gudang-pair-form').reset();location.assign('/gudang/');}}
+ catch(e){if(gen===stamp){$('gudang-feedback').textContent='';$('gudang-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showGudangPair();}else if(credentials){$('gudang-pair-status').textContent=gudangMessage(e.message);}else{$('gudang-feedback').textContent=gudangMessage(e.message);}}}
+ finally{$('gudang-password').value='';$('gudang-pair-submit').disabled=false;busy=false;}
+}
+$('gudang-link').addEventListener('click',e=>{if(access?.gudangSso!==true)return;e.preventDefault();launchGudang();});
+$('gudang-pair-form').addEventListener('submit',e=>{e.preventDefault();launchGudang({email:$('gudang-email').value.trim(),password:$('gudang-password').value});});
+$('gudang-pair-cancel').addEventListener('click',()=>{if(busy)return;$('gudang-pair-form').reset();$('gudang-pair').hidden=true;location.hash='';});
+$('logout').addEventListener('click',async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{gen++;await Promise.allSettled([closeLinkedProject(auth.currentUser),closeLinkedFinance(),closeLinkedHR(),closeLinkedGudang()]);await exit();}catch{ $('access-status').textContent='Tidak dapat keluar. Coba lagi.';}finally{busy=false;$('logout').disabled=false;}});
 observe(verify);
