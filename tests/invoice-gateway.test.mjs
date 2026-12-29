@@ -28,3 +28,14 @@ test('unknown endpoints, service workers and external redirects blocked',async()
  for(const path of ['/invoice-sw.js','/api/admin/users','//evil.example/','/icons/a%2fb.png']){const r=await invoiceGateway(new Request(base+'/invoice'+path),()=>{throw Error('must not fetch')});assert.ok([400,404].includes(r.status));}
  const r=await invoiceGateway(new Request(base+'/invoice/'),async()=>new Response(null,{status:302,headers:{Location:'https://evil.example'}}));assert.equal(r.status,502);
 });
+
+test('BCI routes and private evidence keep same-origin and native cookie boundaries',async()=>{
+ const post=(path,origin=base)=>new Request(base+'/invoice'+path,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json',Cookie:'__Secure-mobile_invoice_session=abc; other=private'},body:'{}'});
+ for(const action of ['link','login','logout']){
+  const path='/api/auth/bci-'+action;assert.equal((await invoiceGateway(post(path,'https://evil.test'),()=>{throw Error('must not fetch')})).status,403);
+  const r=await invoiceGateway(post(path),async(url,options)=>{assert.equal(url,'https://payment.blueconnect.id'+path);assert.equal(options.headers.get('Cookie'),'__Host-blueconnect_session=abc');return Response.json({ok:true},{headers:{'Set-Cookie':'__Host-blueconnect_session=jwt; Path=/; HttpOnly; Secure; Max-Age=28800'}});});
+  assert.equal(r.status,200);assert.match(r.headers.get('Set-Cookie'),/Path=\/invoice\/; HttpOnly; Secure/);
+ }
+ const r=await invoiceGateway(new Request(base+'/invoice/api/invoice-attachment?id=example&kind=payment',{headers:{Cookie:'__Secure-mobile_invoice_session=abc'}}),async(url,options)=>{assert.equal(url,'https://payment.blueconnect.id/api/invoice-attachment?id=example&kind=payment');assert.equal(options.headers.get('Cookie'),'__Host-blueconnect_session=abc');return new Response('synthetic',{headers:{'Content-Type':'application/pdf','Content-Disposition':'attachment; filename="sample.pdf"','Content-Security-Policy':"default-src 'none'; frame-ancestors 'self'; sandbox",'X-Frame-Options':'SAMEORIGIN'}});});
+ assert.equal(r.status,200);assert.equal(r.headers.get('Content-Disposition'),'attachment; filename="sample.pdf"');assert.match(r.headers.get('Content-Security-Policy'),/sandbox/);assert.equal(r.headers.get('Cache-Control'),'private, no-store');
+});

@@ -4,7 +4,7 @@ const UPSTREAM='https://payment.blueconnect.id';
 const PREFIX='/invoice';
 const COOKIE='__Secure-mobile_invoice_session';
 const ORIGINAL_COOKIE='__Host-blueconnect_session';
-const ENDPOINTS=new Set(['/api/auth/config','/api/auth/login','/api/auth/register','/api/auth/logout','/api/auth/password','/api/accounts','/api/me','/api/portal','/api/payment','/api/config','/api/evidence','/api/submissions','/api/evidence-folder']);
+const ENDPOINTS=new Set(['/api/auth/config','/api/auth/login','/api/auth/register','/api/auth/logout','/api/auth/password','/api/auth/bci-link','/api/auth/bci-login','/api/auth/bci-logout','/api/accounts','/api/me','/api/portal','/api/payment','/api/config','/api/evidence','/api/submissions','/api/evidence-folder','/api/invoice-attachment']);
 const CSP="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; worker-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'self'; form-action 'none'; frame-src 'self' https://drive.google.com";
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store'}});}
 export function invoiceRequestCookie(header=''){
@@ -39,6 +39,7 @@ export async function invoiceGateway(request,fetchUpstream=fetch){
  const page=['/','/index.html','/request-form'].includes(path);
  const icon=/^\/icons\/[A-Za-z0-9_.-]+\.png$/.test(path);
  if(!api&&!page&&!icon)return error('Halaman Invoice tidak tersedia.',404);
+ if(path==='/api/invoice-attachment'&&request.method!=='GET')return error('Metode tidak didukung.',405);
  if(!['GET','HEAD','POST'].includes(request.method)||(!api&&request.method==='POST'))return error('Metode tidak didukung.',405);
  let body;
  if(request.method==='POST'){
@@ -56,6 +57,7 @@ export async function invoiceGateway(request,fetchUpstream=fetch){
  if(response.status>=300&&response.status<400){const next=new URL(response.headers.get('Location')||'/',target);if(next.origin!==UPSTREAM)return error('Pengalihan Invoice ditolak.',502);return Response.redirect(url.origin+PREFIX+next.pathname+next.search,307);}
  const type=response.headers.get('Content-Type')||'application/octet-stream';
  const output=new Headers({'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':CSP,'X-Frame-Options':path==='/request-form'?'SAMEORIGIN':'DENY'});
+ if(path==='/api/invoice-attachment'){for(const key of ['Content-Disposition','Content-Security-Policy','X-Frame-Options']){const value=response.headers.get(key);if(value)output.set(key,value);}output.set('Cache-Control','private, no-store');}
  const cookies=typeof response.headers.getSetCookie==='function'?response.headers.getSetCookie():[response.headers.get('Set-Cookie')];
  for(const raw of cookies){const c=invoiceResponseCookie(raw);if(c)output.append('Set-Cookie',c);}
  let result=request.method==='HEAD'?null:response.body;
