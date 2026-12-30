@@ -2,7 +2,7 @@ const {chromium}=require(process.env.BCI_PLAYWRIGHT||'playwright'),assert=requir
 const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.BCI_CHROME?{executablePath:process.env.BCI_CHROME}:{})});
- try{for(const width of [320,360,390,768,1440]){
+ try{for(const width of [320,360,390,768,1024,1440]){
   const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>{
    const u=new URL(route.request().url());if(u.hostname==='www.gstatic.com')return route.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:u.pathname.endsWith('firebase-app.js')?'export const initializeApp=()=>({})':'export const getAuth=()=>({currentUser:null}),onAuthStateChanged=(a,fn)=>fn(null),signInWithEmailAndPassword=()=>{},setPersistence=()=>{},browserSessionPersistence={},signOut=()=>{},sendPasswordResetEmail=()=>{}'});if(u.origin!==base)return route.abort();
@@ -15,7 +15,7 @@ const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow at '+width);
   for(const app of await page.locator('.app').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
   assert.deepEqual(errors,[]);
-  if(process.env.BCI_UI_DIR&&[390,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-portal.png'),animations:'disabled',fullPage:true});}
+  if(process.env.BCI_UI_DIR&&[390,768,1024,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-portal.png'),animations:'disabled',fullPage:true});}
   for(const app of ['invoice','project','finance','gudang','hr','administrasi','followup']){
    await page.locator('a[href="/'+app+'/"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/'+app+'/');await page.goBack();
   }

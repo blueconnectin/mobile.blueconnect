@@ -35,3 +35,11 @@ This is the common design and release checklist for active BCI applications. Eac
 - On mobile prioritize compact task content and controls; desktop may use an accessible sidebar and a purposeful multi-column layout. Details default closed where appropriate, with readable full values on expansion.
 - Missing data displays a dash, not zero; retain role gates, access checks, loading and safe retry behavior. Do not fetch new private data for cosmetic changes.
 - Preview local implementation with synthetic data and obtain separate approval before publication.
+
+## Penyempurnaan tata letak setelah rilis premium
+
+- Pada tablet, dua layanan panjang berbagi satu baris jika tersedia ruang; prioritas manajemen dua kolom tanpa mengubah nilai.
+- Pada HP, kartu ringkasan sumber menempatkan identitas dan status di kiri, angka utama di kanan. Peringatan/laporan yang belum tersedia tetap terlihat.
+- Daftar akses akun menggunakan satu permukaan dengan pembatas baris, tombol kembali jelas, dan peringatan sesi ringkas.
+- Manajemen pengguna mempertahankan seluruh formulir, status, izin, verifikasi, dan konfirmasi. Label panjang harus membungkus dalam batas kartu.
+- Uji kondisi sintetis pada lebar 360/390/768/1024/1440 serta 320 bila relevan; tidak ada scroll halaman horizontal, data terpotong, atau perubahan akses.
