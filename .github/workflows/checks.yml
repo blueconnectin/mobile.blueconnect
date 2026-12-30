@@ -20,6 +20,7 @@ jobs:
           BCI_UI_DIR="$RUNNER_TEMP/bci-ui" BCI_CHROME="$BCI_CHROME" BCI_PLAYWRIGHT="$RUNNER_TEMP/bci-browser/node_modules/playwright" node tests/portal.browser.cjs
           BCI_UI_DIR="$RUNNER_TEMP/bci-ui" BCI_CHROME="$BCI_CHROME" BCI_PLAYWRIGHT="$RUNNER_TEMP/bci-browser/node_modules/playwright" node tests/management.browser.cjs
           BCI_UI_DIR="$RUNNER_TEMP/bci-ui" BCI_CHROME="$BCI_CHROME" BCI_PLAYWRIGHT="$RUNNER_TEMP/bci-browser/node_modules/playwright" node tests/account.browser.cjs
+          BCI_UI_DIR="$RUNNER_TEMP/bci-ui" BCI_CHROME="$BCI_CHROME" BCI_PLAYWRIGHT="$RUNNER_TEMP/bci-browser/node_modules/playwright" node tests/admin-layout.browser.cjs
       - name: Upload synthetic portal screenshots
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
