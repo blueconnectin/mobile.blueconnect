@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#194a99">
 <title>Dashboard Manajemen BCI</title><link rel="stylesheet" href="/management.css?v=4"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest">
-</head>
-<body>
+<link rel="stylesheet" href="/ui-foundation.css?v=20261230-premium"></head>
+<body class="bci-workspace">
 <header class="topbar"><a href="/" class="brand"><img src="/icons/bci-mark-v5.webp" width="42" height="42" alt=""><span>Blue Connect<span class="brand-sub">Layanan Internal BCI</span></span></a><div class="top-actions"><a href="/">‹ Aplikasi</a><button id="logout" class="outline" hidden>Keluar</button></div></header>
 <main class="container">
 <section class="login-shell" id="login">
@@ -25,14 +25,19 @@
     <a class="back-link" href="/">‹ Kembali ke Layanan Internal BCI</a>
   </div>
 </section>
+<section id="access-loading" class="verification-wait" role="status" aria-live="polite" hidden><strong>Memeriksa akses manajemen…</strong><p>Dashboard akan ditampilkan setelah hak akses terverifikasi.</p></section>
 <section id="denied" class="denied login-form-side" hidden><p class="eyebrow">AKSES MANAJEMEN</p><h1>Akses manajemen diperlukan</h1><p id="denied-message" role="status">Akun ini belum berhak melihat dashboard.</p><button id="retry-access" class="primary">Periksa kembali</button></section>
 <section id="dashboard" hidden>
+  <nav class="management-sidebar" aria-label="Navigasi manajemen"><a class="side-brand" href="/"><img src="/icons/bci-mark-v5.webp" alt="" width="42" height="42"><span>Blue Connect<small>Layanan Internal BCI</small></span></a><a class="side-current" href="#dashboard" aria-current="page">Ikhtisar perusahaan</a><a href="/account.html">Akun BCI</a><span class="side-caption">Aplikasi</span><a href="/finance/"><img src="/icons/apps/finance-v1.webp" alt="">Finance</a><a href="/invoice/"><img src="/icons/apps/invoice-v1.webp" alt="">Invoice</a><a href="/followup/"><img src="/icons/apps/followup-v1.webp" alt="">Follow-up</a><a href="/project/"><img src="/icons/apps/project-v1.webp" alt="">Project</a><a href="/gudang/"><img src="/icons/apps/gudang-v1.webp" alt="">Gudang &amp; Material</a><a href="/hr/"><img src="/icons/apps/hr-v2.webp" alt="">HR</a><a href="/administrasi/"><img src="/icons/apps/administrasi-v2.webp" alt="">Administrasi</a></nav>
+  <div class="dashboard-hero"><div class="dashboard-inner">
   <div class="heading"><div><p class="eyebrow">MANAJEMEN BCI</p><h1>Ikhtisar perusahaan</h1><p id="period"></p></div><button id="refresh" class="outline" aria-label="Muat ulang dashboard">↻ Muat ulang</button></div>
-  <div class="dashboard-status" aria-live="polite"><div class="connection-status"><span class="status-dot"></span><strong id="connected">–</strong><span>sumber terhubung</span></div><span class="status-separator"></span><div><strong id="attention">–</strong> <span>perlu koneksi / tinjauan</span></div><span class="updated">Diperbarui <strong id="last-update">–</strong> WIB</span></div>
-  <section class="priority-panel" aria-labelledby="priority-title"><div class="section-heading"><div><p class="eyebrow">TINDAK LANJUT</p><h2 id="priority-title">Yang perlu perhatian</h2></div><span class="priority-hint">Dari sumber yang tersedia</span></div><div id="priorities" class="priorities" aria-live="polite"><p class="empty">Memuat ringkasan…</p></div></section>
+  <div class="hero-grid">
+  <article class="finance-hero" aria-label="Ikhtisar keuangan"><div class="finance-hero-head"><span>Saldo kas tercatat</span><a href="#source-finance">Finance <span aria-hidden="true">↗</span></a></div><strong id="hero-cash" class="hero-cash">–</strong><div class="finance-hero-stats"><div><span>Tagihan lewat tempo</span><strong id="hero-overdue">–</strong></div><div><span>Invoice menunggu</span><strong id="hero-invoice">–</strong></div></div><p id="hero-quality" class="hero-quality" hidden>Data keuangan perlu ditinjau. Lihat rincian sumber.</p></article>
+  <div class="dashboard-status" aria-live="polite"><div class="connection-ring" id="connection-ring" aria-hidden="true"></div><div class="connection-status"><span class="status-dot"></span><strong id="connected">–</strong><span>sumber terhubung</span></div><span class="status-separator"></span><div><strong id="attention">–</strong> <span>perlu koneksi / tinjauan</span></div><span class="updated">Diperbarui <strong id="last-update">–</strong> WIB</span></div></div></div></div><div class="dashboard-content"><div class="dashboard-inner dashboard-grid">
+  <div class="priority-column"><section class="priority-panel" aria-labelledby="priority-title"><div class="section-heading"><div><p class="eyebrow">TINDAK LANJUT</p><h2 id="priority-title">Yang perlu perhatian</h2></div><span class="priority-hint">Dari sumber yang tersedia</span></div><div id="priorities" class="priorities" aria-live="polite"><p class="empty">Memuat ringkasan…</p></div></section>
   <p class="note" id="notice" role="status" aria-live="polite" hidden></p>
-  <div id="sources" class="sources"></div>
+  </div><section class="source-overview" aria-labelledby="source-overview-title"><h2 id="source-overview-title">Ringkasan divisi</h2><div id="sources" class="sources"></div></section></div></div>
 </section>
 </main>
-<footer>PT Blue Connect Indonesia</footer><script type="module" src="/management.js?v=6"></script>
+<footer>PT Blue Connect Indonesia</footer><script type="module" src="/management.js?v=20261230-premium"></script>
 </body></html>
