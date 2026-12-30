@@ -10,7 +10,7 @@ const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.
    const f=path.join('public',u.pathname==='/'?'index.html':u.pathname.slice(1));if(!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});return route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
   });
   await page.goto(base);await page.locator('main').waitFor();await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
-  assert.equal(await page.locator('.app').count(),11);assert.equal(await page.locator('#central-account').getAttribute('href'),'/account.html');
+  assert.equal(await page.locator('.app').count(),11);assert.equal(await page.locator('#central-account').evaluate(e=>e.getBoundingClientRect().height>=44),true);assert.equal(await page.locator(':root').evaluate(e=>getComputedStyle(e).getPropertyValue('--bci-hit').trim()),'44px');assert.equal(await page.locator('#central-account').getAttribute('href'),'/account.html');assert.equal(await page.locator('#central-account').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)','premium account link remains legible on dark brand header');
   assert.equal(await page.locator('a[href="/project/"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow at '+width);
   for(const app of await page.locator('.app').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}

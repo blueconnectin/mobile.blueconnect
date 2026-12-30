@@ -3,15 +3,15 @@ import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFina
 const $=id=>document.getElementById(id);
 let gen=0,access=null,busy=false;
 function msg(value,kind=''){const el=$('login-message');el.textContent=value;el.className=kind;}
-function loginBusy(value){$('submit').disabled=value;$('reset-password').disabled=value;}
+function loginBusy(value){$('submit').disabled=value;$('reset-password').disabled=value;$('login-form').setAttribute('aria-busy',String(value));}
 async function verify(user){
  const current=++gen;access=null;for(const id of ['management-link','admin-link','project-link','project-fallback','finance-link','finance-pair','finance-fallback','hr-link','hr-pair','hr-fallback','gudang-link','gudang-pair','gudang-fallback','payment-link','payment-pair','payment-fallback','administrasi-link','administrasi-pair','administrasi-fallback'])$(id).hidden=true;
  $('project-feedback').textContent='';$('finance-feedback').textContent='';$('finance-pair-status').textContent='';$('finance-pair-form').reset();$('hr-feedback').textContent='';$('hr-pair-status').textContent='';$('hr-pair-form').reset();$('gudang-feedback').textContent='';$('gudang-pair-status').textContent='';$('gudang-pair-form').reset();$('administrasi-pair-form').reset();$('administrasi-feedback').textContent='';$('administrasi-pair-status').textContent='';$('payment-pair-form').reset();$('payment-feedback').textContent='';$('payment-pair-status').textContent='';$('account').hidden=!user;$('login').hidden=!!user;$('logout').hidden=!user;
- $('identity').textContent=user?.email||'';if(!user)return;
- $('access-status').textContent='Memeriksa akses…';
+ $('identity').textContent=user?.email||'';if(!user){$('account').removeAttribute('aria-busy');$('retry-access').disabled=false;return;}
+ $('access-status').textContent='Memeriksa akses…';$('account').setAttribute('aria-busy','true');$('retry-access').disabled=true;
  const result=await centralAccess(user);
  if(current!==gen||auth.currentUser!==user)return;
- access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
+ $('account').removeAttribute('aria-busy');$('retry-access').disabled=false;access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
  $('finance-link').hidden=!result.financeSso;if(result.financeSso&&location.hash==='#finance')showPair();
  $('hr-link').hidden=!result.hrSso;if(result.hrSso&&location.hash==='#hr')showHRPair();
  $('gudang-link').hidden=!result.gudangSso;if(result.gudangSso&&location.hash==='#gudang')showGudangPair();
