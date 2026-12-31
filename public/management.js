@@ -69,11 +69,11 @@ async function request(path,user,extra={}){
  const data=await response.json();if(!response.ok)throw Error(data.error||'SERVICE_UNAVAILABLE');return data;
 }
 function credentials(id){try{if(id==='project'){const token=localStorage.getItem('MOBILE_PROJECT_SESSION_TOKEN');return token?{'X-Management-Project-Session':token}:{};}if(id==='followup'){const value=JSON.parse(localStorage.getItem('bci-mobile-followup-v1')||'null');return value?.connection?.token?{'X-Followup-Key':value.connection.token}:{};}}catch{}return {};}
-async function refresh(){
+async function refresh(initialAuthorizationUser=null){
  const user=auth.currentUser;if(!user||!allowed||loading)return;const current=++gen;loading=true;$('dashboard').setAttribute('aria-busy','true');$('refresh').disabled=true;lastRun=Date.now();
  build();$('connected').textContent='–';$('attention').textContent='–';$('last-update').textContent='–';
- // Recheck administrator access on every refresh; never show old metrics after failure.
- try{await request('/api/management/access',user);}catch{if(current===gen){allowed=false;$('dashboard').hidden=true;$('denied').hidden=false;$('denied-message').textContent='Akses tidak dapat diverifikasi. Periksa kembali atau masuk ulang.';loading=false;$('dashboard').removeAttribute('aria-busy');$('refresh').disabled=false;}return;}
+ // Initial verify already checked this exact user immediately before refresh. Every later refresh rechecks access; each summary endpoint independently authorizes the request.
+ try{if(initialAuthorizationUser!==user)await request('/api/management/access',user);}catch{if(current===gen){allowed=false;$('dashboard').hidden=true;$('denied').hidden=false;$('denied-message').textContent='Akses tidak dapat diverifikasi. Periksa kembali atau masuk ulang.';loading=false;$('dashboard').removeAttribute('aria-busy');$('refresh').disabled=false;}return;}
  let good=0,attention=0,disconnected=0;
  await Promise.all(sources.map(async ([id])=>{let data,error;try{data=await request('/'+id+'/api/management-summary',user,credentials(id));}catch(e){error=e.message;}if(current!==gen||auth.currentUser!==user)return;
  if(data){good++;if(data.warning)attention++;}else{attention++;disconnected++;}setCard(id,data,error);renderHero();renderPriorities();$('connected').textContent=good+'/7';$('attention').textContent=attention;
@@ -84,7 +84,7 @@ async function verify(user){
  gen++;loading=false;allowed=false;expandedSources.clear();build();$('dashboard').hidden=true;$('denied').hidden=true;$('login').hidden=!!user;$('logout').hidden=!user;$('access-loading').hidden=!user;$('dashboard').removeAttribute('aria-busy');
  if(!user)return;const current=gen;
  try{await request('/api/management/access',user);}catch{if(current===gen){$('access-loading').hidden=true;$('denied').hidden=false;$('denied-message').textContent='Hak akses manajemen belum dapat diverifikasi. Hubungi pengelola akun atau coba lagi.';}return;}
- if(current!==gen)return;$('access-loading').hidden=true;allowed=true;$('dashboard').hidden=false;$('period').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());refresh();
+ if(current!==gen||auth.currentUser!==user)return;$('access-loading').hidden=true;allowed=true;$('dashboard').hidden=false;$('period').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());refresh(user);
 }
 function loginMessage(text,kind=''){const el=$('login-message');el.textContent=text;el.className=kind;}
 function loginBusy(busy){$('submit').disabled=busy;$('reset-password').disabled=busy;$('login-form').setAttribute('aria-busy',String(busy));}
