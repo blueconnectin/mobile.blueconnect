@@ -1,10 +1,11 @@
+import {SHORTCUTS,defaultShortcuts} from './shortcut-access.js';
 // Central Firebase identity doesn't grant native roles. Every exchange is verified
 // by the application's own backend. Never send a token in a URL or store a Firebase token.
 export const PROJECT_TOKEN='MOBILE_PROJECT_SESSION_TOKEN';
 const PROJECT_LINK_MARK='BCI_CENTRAL_PROJECT_LINK_V1';
 const roleSet=new Set(['ADMIN','UPLOADER','OPERATOR','SUPERVISOR','PLANNING','PROJEK']);
 const safeJson=async response=>{try{return await response.json();}catch{return null;}};
-const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,paymentSso:false,administrasiSso:false,unavailable});
+const denied=unavailable=>({member:false,management:false,admin:false,project:false,projectSso:false,financeSso:false,hrSso:false,gudangSso:false,paymentSso:false,administrasiSso:false,shortcuts:defaultShortcuts(false),unavailable});
 export async function centralAccess(user,fetcher=fetch){
  if(!user||!user.uid)return denied(false);
  try {
@@ -14,7 +15,8 @@ export async function centralAccess(user,fetcher=fetch){
   const data=await safeJson(response);
   if(data?.uid!==user.uid)return denied(true);
   const member=data.member===true,project=member&&data.project===true;
-  return {member,management:data.management===true,admin:member&&data.admin===true,project,
+  const shortcuts=Object.fromEntries(SHORTCUTS.map(key=>[key,member&&data.shortcuts?.[key]===true]));
+  return {member,management:data.management===true,shortcuts,admin:member&&data.admin===true,project,
     projectSso:project&&data.projectSso===true,financeSso:member&&data.financeSso===true,hrSso:member&&data.hrSso===true,gudangSso:member&&data.gudangSso===true,paymentSso:member&&data.paymentSso===true,administrasiSso:member&&data.administrasiSso===true,unavailable:data.unavailable===true};
  }catch{return denied(true);}
 }

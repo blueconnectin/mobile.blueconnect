@@ -80,3 +80,6 @@
  .bci-admin #admin-content .access-policy-card label{font-size:11px}
  .bci-admin #admin-content .access-policy-card select{font-size:11px}
 }
+/* Portal presentation shortcuts use the same compact control pattern. */
+#shortcut-access{margin-top:18px}
+.shortcut-caption{font-size:12px;color:#536986;margin:8px 12px;line-height:1.4}

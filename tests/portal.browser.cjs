@@ -1,30 +1,27 @@
 const {chromium}=require(process.env.BCI_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.webp':'image/webp','.png':'image/png','.svg':'image/svg+xml','.ico':'image/x-icon','.webmanifest':'application/manifest+json'};
-(async()=>{
- const browser=await chromium.launch({headless:true,...(process.env.BCI_CHROME?{executablePath:process.env.BCI_CHROME}:{})});
- try{for(const width of [320,360,390,768,1024,1440]){
-  const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.context().route('**/*',route=>{
-   const u=new URL(route.request().url());if(u.hostname==='www.gstatic.com')return route.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:u.pathname.endsWith('firebase-app.js')?'export const initializeApp=()=>({})':'export const getAuth=()=>({currentUser:null}),onAuthStateChanged=(a,fn)=>fn(null),signInWithEmailAndPassword=()=>{},setPersistence=()=>{},browserSessionPersistence={},signOut=()=>{},sendPasswordResetEmail=()=>{}'});if(u.href==='https://starliteindonesia.com/payment-billing')return route.fulfill({contentType:'text/html',body:'<title>Simulasi Payment Billing</title><h1>Starlite Payment Billing</h1>'});if(u.origin!==base)return route.abort();
-   if(u.pathname==='/management.html'||/^\/(invoice|project|finance|gudang|hr|administrasi|followup)\/$/.test(u.pathname))return route.fulfill({contentType:'text/html',body:'<!doctype html><title>Simulasi navigasi</title><h1>Simulasi aplikasi</h1>'});
-   const f=path.join('public',u.pathname==='/'?'index.html':u.pathname.slice(1));if(!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});return route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
-  });
-  await page.goto(base);await page.locator('main').waitFor();await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
-  assert.equal(await page.locator('.app').count(),12);assert.equal(await page.locator('#central-account').evaluate(e=>e.getBoundingClientRect().height>=44),true);assert.equal(await page.locator(':root').evaluate(e=>getComputedStyle(e).getPropertyValue('--bci-hit').trim()),'44px');assert.equal(await page.locator('#central-account').getAttribute('href'),'/account.html');assert.equal(await page.locator('#central-account').evaluate(e=>getComputedStyle(e).color),'rgb(22, 61, 121)','primary account button remains legible');
-  assert.equal(await page.locator('a[href="/project/"]').count(),1);
-  const pay=page.locator('.external-section a[href="https://starliteindonesia.com/payment-billing"]');
-  assert.equal(await pay.count(),1);assert.equal(await pay.getAttribute('target'),'_blank');assert.equal(await pay.getAttribute('rel'),'noopener noreferrer');assert.equal(await pay.innerText(),'Starlite Payment Billing');
-  assert.equal(await page.locator('.external-section .app').count(),4);
-  const popupWait=page.waitForEvent('popup');await pay.click();const popup=await popupWait;await popup.waitForURL('https://starliteindonesia.com/payment-billing');await popup.getByRole('heading',{name:'Starlite Payment Billing'}).waitFor();assert.equal(popup.url(),'https://starliteindonesia.com/payment-billing');await popup.close();
-  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow at '+width);
-  for(const app of await page.locator('.app:visible').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
-  assert.deepEqual(errors,[]);
-  if(process.env.BCI_UI_DIR&&[390,768,1024,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-portal.png'),animations:'disabled',fullPage:true});}
-  assert.equal(await page.locator('.legacy-section').getAttribute('open'),null); for(const app of ['invoice','project','finance','gudang','hr','administrasi','followup']){
-   if(['project','finance','gudang','hr'].includes(app)&&!await page.locator('.legacy-section').evaluate(x=>x.open))await page.locator('.legacy-section summary').click();
-   await page.locator('a[href="/'+app+'/"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/'+app+'/');await page.goBack();
-  }
-  if(!await page.locator('.legacy-section').evaluate(x=>x.open))await page.locator('.legacy-section summary').click();await page.locator('.app[href="/management.html"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/management.html');
-  await page.close();
- }}finally{await browser.close();}
-})().catch(e=>{console.error(e);process.exitCode=1});
+(async()=>{const browser=await chromium.launch({headless:true,...(process.env.BCI_CHROME?{executablePath:process.env.BCI_CHROME}:{})});try{
+for(const width of [320,360,390,768,1024,1440]){
+ const page=await browser.newPage({viewport:{width,height:900}}),errors=[];page.on('pageerror',e=>errors.push(e.message));let role='admin',allow=false,delay=false;
+ await page.context().route('**/*',async route=>{const u=new URL(route.request().url());
+ if(u.hostname==='www.gstatic.com')return route.fulfill({contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'},body:u.pathname.endsWith('firebase-app.js')?'export const initializeApp=()=>({})':`let listener;const user={uid:'demo',email:'user@example.test',getIdToken:async()=> 'synthetic'};const auth={currentUser:sessionStorage.getItem('auth')?user:null};export const getAuth=()=>auth;export const onAuthStateChanged=(a,fn)=>{listener=fn;setTimeout(()=>fn(auth.currentUser),100)};export const signInWithEmailAndPassword=async()=>{sessionStorage.setItem('auth','1');auth.currentUser=user;listener(user)};export const setPersistence=async()=>{};export const browserSessionPersistence={};export const signOut=async()=>{sessionStorage.removeItem('auth');auth.currentUser=null;listener(null)};export const sendPasswordResetEmail=async()=>{};`});
+ if(u.href==='https://starliteindonesia.com/payment-billing')return route.fulfill({contentType:'text/html',body:'<h1>Starlite Payment Billing</h1>'});
+ if(u.origin!==base)return route.abort();
+ if(u.pathname==='/api/account/access'){if(delay)await new Promise(r=>setTimeout(r,400));if(!allow)return route.fulfill({status:403,json:{error:'ACCESS_DENIED'}});const admin=role==='admin';return route.fulfill({json:{uid:'demo',member:true,admin,management:admin,project:admin,projectSso:false,financeSso:admin,hrSso:true,gudangSso:admin,paymentSso:admin,administrasiSso:admin,shortcuts:{invoiceApplicant:!admin,followup:true,administrasiPublic:admin,topology:admin,partner:admin,saleskit:admin,starliteBilling:true}}});}
+ if(/^\/(project|invoice|finance|gudang|hr|administrasi|followup)\/$/.test(u.pathname))return route.fulfill({contentType:'text/html',body:'<h1>Simulasi aplikasi</h1>'});
+ if(u.pathname.startsWith('/invoice/api/')||u.pathname.includes('/api/'))return route.fulfill({json:{signedOut:true}});
+ const f=path.join('public',u.pathname==='/'?'index.html':u.pathname.slice(1));return fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)}):route.fulfill({status:404});});
+ await page.goto(base);await page.locator('#login').waitFor();assert.equal(await page.locator('.account-links a:visible').count(),0);
+ const center=await page.evaluate(()=>{const x=document.querySelector('#login').getBoundingClientRect(),m=document.querySelector('main').getBoundingClientRect();return [Math.abs(x.left+x.width/2-innerWidth/2),Math.abs(x.top+x.height/2-m.top-m.height/2)]});assert(center.every(n=>n<1),JSON.stringify(center));
+ if(width===390){const btn=page.locator('#submit'),b=await btn.boundingBox();await page.mouse.move(b.x+b.width/2,b.y+b.height/2);await page.mouse.down();await page.waitForTimeout(180);assert.match(await btn.evaluate(e=>getComputedStyle(e).transform),/matrix\(1, 0, 0, 1, 0, 3\)/);await page.mouse.up();await page.emulateMedia({reducedMotion:'reduce'});await page.mouse.down();await page.waitForTimeout(180);assert.equal(await btn.evaluate(e=>getComputedStyle(e).transform),'none');await page.mouse.up();}
+ await page.locator('#email').fill('user@example.test');await page.locator('#password').fill('synthetic');await page.locator('#submit').click();await page.locator('#account').waitFor();await page.waitForFunction(()=>!document.querySelector('#account').hasAttribute('aria-busy'));assert.equal(await page.locator('.account-links a:visible').count(),0,'denied central member gets no cards');
+ allow=true;delay=true;await page.locator('#retry-access').click();assert.equal(await page.locator('.account-links a:visible').count(),0);await page.locator('#admin-link').waitFor();assert.equal(await page.locator('.account-links a:visible').count(),14);
+ assert.equal(await page.locator('#payment-link').count(),1);const pay=page.locator('#starlite-3');assert.equal(await pay.getAttribute('href'),'https://starliteindonesia.com/payment-billing');assert.equal(await pay.getAttribute('target'),'_blank');assert.equal(await pay.getAttribute('rel'),'noopener noreferrer');
+ const popupWait=page.waitForEvent('popup');await pay.click();const popup=await popupWait;await popup.waitForURL('https://starliteindonesia.com/payment-billing');await popup.close();
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false);for(const tile of await page.locator('.account-links a:visible').all()){const box=await tile.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
+ if(process.env.BCI_UI_DIR){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-portal.png'),fullPage:true});}
+ role='employee';await page.locator('#retry-access').click();await page.locator('#payment-link').waitFor();assert.equal(await page.locator('#admin-link').isVisible(),false);assert.equal(await page.locator('.account-links a:visible').count(),4);assert.match(await page.locator('#invoice-note').innerText(),/Pengajuan/);
+ await page.locator('#payment-link').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/invoice/');await page.goBack();await page.locator('#payment-link').waitFor();assert.equal(await page.locator('#login').isVisible(),false);
+ await page.locator('#logout').click();await page.locator('#login').waitFor();assert.equal(await page.locator('.account-links a:visible').count(),0);assert.deepEqual(errors,[]);await page.close();console.log('PASS login-first '+width);
+}
+}finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

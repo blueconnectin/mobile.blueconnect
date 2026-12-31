@@ -1,3 +1,4 @@
+import {shortcutEnabled,parseShortcuts,readShortcuts} from './shortcut-access.js';
 import {parseProvision,profileStatements} from './profile-provision.js';
 // Shared catalogue: values are native role names, never a grant of a native role.
 export const APPLICATION_ROLES=Object.freeze({
@@ -57,14 +58,21 @@ export async function saveAppPolicies(db,env,claims,input,at){
   for(const app of ['finance','hr','gudang','payment','administrasi'])if(next[app]==='ADMIN')throw error('ADMIN_ROLE_REQUIRES_PORTAL_ADMIN',409);
  }
  const old=await readAppPolicies(input.uid,env);
+ const hasShortcuts=Object.hasOwn(input,'shortcuts');
+ if(hasShortcuts&&!shortcutEnabled(env))throw error('SHORTCUT_POLICY_UNAVAILABLE',503);
+ const shortcuts=hasShortcuts?parseShortcuts(input.shortcuts):null;
+ // Pemohon is a shortcut only and must never be treated as native ADMIN/FINANCE.
+ if(shortcuts?.invoiceApplicant&&next.payment!=='DENY')throw error('INVALID_SHORTCUT_POLICY');
+ const oldShortcuts=hasShortcuts?await readShortcuts(input.uid,env,Array.isArray(ids)&&ids.includes(input.uid)):null;
  const changeId=crypto.randomUUID();
  const serialized=JSON.stringify(next);
- // Every write and audit is conditional on the same user revision. All three
+ // Every write and audit is conditional on the same user revision. All
  // statements run in a D1 transaction; concurrent admin edits cannot overwrite.
  const profileWrites=await profileStatements(db,env,claims,row,next,provision,changeId,at);
  const result=await db.batch([
   db.prepare('INSERT INTO portal_application_access(uid,policies,change_id,updated_at) SELECT uid,?,?,? FROM portal_users WHERE uid=? AND revision=? AND active=1 ON CONFLICT(uid) DO UPDATE SET policies=excluded.policies,change_id=excluded.change_id,updated_at=excluded.updated_at').bind(serialized,changeId,at,input.uid,input.revision),
-  db.prepare("INSERT INTO portal_audit(id,actor_uid,action,target_uid,detail,created_at) SELECT ?,?,'SET_APP_ACCESS',?,?,? WHERE EXISTS(SELECT 1 FROM portal_application_access WHERE uid=? AND change_id=?)").bind(crypto.randomUUID(),claims.sub,input.uid,JSON.stringify({before:old,after:next}),at,input.uid,changeId),
+  db.prepare("INSERT INTO portal_audit(id,actor_uid,action,target_uid,detail,created_at) SELECT ?,?,'SET_APP_ACCESS',?,?,? WHERE EXISTS(SELECT 1 FROM portal_application_access WHERE uid=? AND change_id=?)").bind(crypto.randomUUID(),claims.sub,input.uid,JSON.stringify({before:old,after:next,...(hasShortcuts?{shortcutsBefore:oldShortcuts,shortcutsAfter:shortcuts}:{})}),at,input.uid,changeId),
+  ...(hasShortcuts?[db.prepare('INSERT INTO portal_shortcut_access(uid,shortcuts,change_id,updated_at) SELECT uid,?,?,? FROM portal_users WHERE uid=? AND revision=? AND active=1 ON CONFLICT(uid) DO UPDATE SET shortcuts=excluded.shortcuts,change_id=excluded.change_id,updated_at=excluded.updated_at').bind(JSON.stringify(shortcuts),changeId,at,input.uid,input.revision)]:[]),
   ...profileWrites,
   db.prepare('UPDATE portal_users SET revision=revision+1,updated_at=? WHERE uid=? AND revision=? AND EXISTS(SELECT 1 FROM portal_application_access WHERE uid=? AND change_id=?)').bind(at,input.uid,input.revision,input.uid,changeId)
  ]);

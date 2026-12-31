@@ -18,4 +18,14 @@ test('all portal artwork references exist, native manifest remains',()=>{
  assert(html.includes('href="/manifest.webmanifest"'));
 });
 
-test('central login is primary; public routes stay separate and legacy management remains reachable',()=>{assert.match(html,/<a class="central-account" id="central-account" href="\/account\.html">Masuk Akun BCI/);const publicSection=html.split('class="app-section public-section"')[1].split('</section>')[0];for(const app of ['invoice','administrasi','followup'])assert(publicSection.includes('href="/'+app+'/"'));const legacy=html.split('<details class="app-section legacy-section">')[1].split('</details>')[0];assert(legacy.includes('href="/management.html"'));assert(!publicSection.includes('/management.html'));});
+test('login is the first view at both root and existing account path; there are no visible shortcuts in static markup',()=>{
+ assert.equal(html,fs.readFileSync(new URL('../public/account.html',import.meta.url),'utf8'));
+ assert.match(html,/<section class="login-shell" id="login" hidden>/);
+ assert.match(html,/<section id="account" hidden/);
+ assert.match(html,/<section id="session-loading"/);
+ for(const id of ['work-cards','operasional','starlite'])assert.match(html,new RegExp('id="'+id+'"[^>]*hidden'));
+ assert.equal((html.match(/<strong>Invoice<\/strong>/g)||[]).length,1);
+ assert(!html.includes('class="workspace-direct"'));assert(!html.includes('class="legacy-section"'));
+ assert(!html.includes('<span aria-hidden="true">›</span>'));assert(!html.includes('<span aria-hidden="true">→</span>'));
+ assert(!html.includes('<style>'),'CSP permits only external stylesheets');
+});

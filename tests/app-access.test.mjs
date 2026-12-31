@@ -1,3 +1,4 @@
+import {defaultShortcuts,SHORTCUTS} from '../public/shortcut-access.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {DatabaseSync} from 'node:sqlite';
@@ -6,7 +7,7 @@ import {handle} from '../public/_worker.js';
 import {inheritedPolicies,APPLICATION_ROLES} from '../public/app-access.js';
 function setup(enabled=true){
  const sql=new DatabaseSync(':memory:');
- for(const file of ['0001_users.sql','0002_application_access.sql','0003_profile_provision.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['0001_users.sql','0002_application_access.sql','0003_profile_provision.sql','0004_shortcut_access.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  function statement(query,args=[]){return {bind(...values){return statement(query,values)},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},run(){const r=sql.prepare(query).run(...args);return {meta:{changes:Number(r.changes)}}}}}
  const db={prepare:statement,async batch(items){sql.exec('BEGIN');try{const result=items.map(item=>item.run());sql.exec('COMMIT');return result}catch(e){sql.exec('ROLLBACK');throw e}}};
  for(const [uid,project] of [['admin',1],['staff',1],['other',0]])sql.prepare('INSERT INTO portal_users(uid,email,name,active,project_enabled,project_user_id,updated_at) VALUES(?,?,?,?,?,?,?)').run(uid,uid+'@test.example',uid,1,project,project?'id-'+uid:null,'now');
@@ -117,5 +118,47 @@ test('profile intent does not assign admins or reuse existing email, no writes o
  assert.equal((await t.write(p,1,{provision:{finance:{}}})).status,409);
  assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_profile_intents').get().n,0);
  assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_application_access').get().n,0);
+ t.sql.close();
+});
+
+test('admin can set presentation shortcuts and Invoice Pemohon without granting native Payment role',async()=>{
+ const t=setup();t.env.PORTAL_SHORTCUT_ACCESS_ENABLED='true';
+ const initial=await (await t.request('/api/account/access')).json();assert.deepEqual(initial.shortcuts,defaultShortcuts(false));
+ const admin=await (await t.request('/api/account/access',{uid:'admin'})).json();assert.deepEqual(admin.shortcuts,defaultShortcuts(true));
+ const p={...inheritedPolicies(),payment:'DENY',finance:'DENY'};
+ const shortcuts={...defaultShortcuts(),invoiceApplicant:true,followup:true,starliteBilling:true};
+ assert.equal((await t.write(p,1,{shortcuts})).status,200);
+ const acct=await (await t.request('/api/account/access')).json();assert.deepEqual(acct.shortcuts,shortcuts);assert.equal(acct.paymentSso,false);assert.equal(acct.financeSso,false);
+ assert.equal((await t.request('/api/payment/identity',{headers:{'X-BCI-Policy-Version':'1'}})).status,403);
+ const users=await (await t.request('/api/admin/users',{uid:'admin'})).json();assert.equal(users.shortcutReady,true);assert.deepEqual(users.users.find(u=>u.uid==='staff').shortcuts,shortcuts);
+ const audit=t.sql.prepare("SELECT detail FROM portal_audit WHERE action='SET_APP_ACCESS'").get();assert.deepEqual(JSON.parse(audit.detail).shortcutsAfter,shortcuts);
+ // Stale and unauthorized writes may not change either set of rights.
+ assert.equal((await t.write(p,1,{shortcuts:defaultShortcuts()})).status,409);
+ assert.equal((await t.request('/api/admin/app-access',{uid:'staff',body:{uid:'staff',revision:2,policies:p,shortcuts:defaultShortcuts(),confirmed:true}})).status,403);
+ assert.equal((await t.write({...p,payment:'FINANCE'},2,{shortcuts})).status,400);
+ assert.equal((await t.write(p,2,{shortcuts:{...shortcuts,followup:'true'}})).status,400);
+ assert.equal((await t.write(p,2,{shortcuts:{...shortcuts,unknown:true}})).status,400);
+ assert.deepEqual(JSON.parse(t.sql.prepare('SELECT shortcuts FROM portal_shortcut_access WHERE uid=?').get('staff').shortcuts),shortcuts);
+ // Change only visibility, preserve native policy and audit under one revision.
+ assert.equal((await t.write(p,2,{shortcuts:defaultShortcuts()})).status,200);
+ assert.deepEqual((await (await t.request('/api/account/access')).json()).shortcuts,defaultShortcuts());
+ assert.equal(t.sql.prepare("SELECT revision FROM portal_users WHERE uid='staff'").get().revision,3);
+ t.sql.close();
+});
+test('shortcut access fails closed for inactive, management-only, malformed and missing-policy storage',async()=>{
+ const t=setup();t.env.PORTAL_SHORTCUT_ACCESS_ENABLED='true';
+ assert.equal((await t.request('/api/account/access',{uid:'outsider'})).status,200);
+ assert.deepEqual((await (await t.request('/api/account/access',{uid:'outsider'})).json()).shortcuts,defaultShortcuts());
+ t.sql.prepare("UPDATE portal_users SET active=0 WHERE uid='staff'").run();
+ assert.equal((await t.request('/api/account/access')).status,403);
+ t.sql.prepare("UPDATE portal_users SET active=1 WHERE uid='staff'").run();
+ t.sql.prepare("INSERT INTO portal_shortcut_access(uid,shortcuts,change_id,updated_at) VALUES(?,?,?,?)").run('staff','{"followup":true}','bad','now');
+ assert.equal((await t.request('/api/account/access')).status,503);
+ t.sql.exec('DROP TABLE portal_shortcut_access');
+ assert.equal((await t.request('/api/account/access')).status,503);
+ // The older native auth endpoint is independent of presentation storage.
+ assert.equal((await t.request('/api/hr/identity')).status,200);
+ t.env.PORTAL_SHORTCUT_ACCESS_ENABLED='false';
+ assert.equal((await t.request('/api/account/access')).status,200);
  t.sql.close();
 });
