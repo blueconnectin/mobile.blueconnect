@@ -16,4 +16,4 @@ test('all portal artwork references exist, native manifest remains',()=>{
  assert(html.includes('href="/manifest.webmanifest"'));
 });
 
-test('management card is in the internal application grid, not the header',()=>{const internal=html.split('<section class="app-section" aria-labelledby="internal-title">')[1].split('</section>')[0];assert.match(internal,/<a class="app app-wide" href="\/management\.html"/);assert(!html.split('</header>')[0].includes('/management.html'));});
+test('central login is primary; public routes stay separate and legacy management remains reachable',()=>{assert.match(html,/<a class="central-account" id="central-account" href="\/account\.html">Masuk Akun BCI/);const publicSection=html.split('class="app-section public-section"')[1].split('</section>')[0];for(const app of ['invoice','administrasi','followup'])assert(publicSection.includes('href="/'+app+'/"'));const legacy=html.split('<details class="app-section legacy-section">')[1].split('</details>')[0];assert(legacy.includes('href="/management.html"'));assert(!publicSection.includes('/management.html'));});

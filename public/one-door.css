@@ -1,0 +1,61 @@
+/* A primary BCI doorway without blocking public flows or ordinary legacy sign-in. */
+.bci-launcher .portal-header.one-door-hero{position:relative;isolation:isolate;display:grid;justify-content:stretch;gap:18px;padding:30px;min-height:310px;overflow:hidden}
+.one-door-hero .brand{z-index:1}.one-door-hero .brand h1{font-size:clamp(19px,2.5vw,24px)}.one-door-hero .brand p{font-size:13px}
+.one-door-hero .door-intro{position:relative;z-index:2;max-width:540px}
+.door-kicker{color:#b6dcff;margin:0 0 10px;font-size:11px;font-weight:800;letter-spacing:.15em}
+.door-intro h2{font-size:clamp(32px,5vw,46px);color:#fff;line-height:1.08;letter-spacing:-.055em;margin:0;font-weight:800}
+.door-intro>p:not(.door-kicker){color:#e2edff;margin:12px 0 18px;line-height:1.5;font-size:14px;max-width:330px}
+.bci-launcher .portal-header.one-door-hero .central-account{display:flex;width:min(100%,272px);justify-content:space-between;color:#163d79;background:#fff;border-color:#fff;padding:13px 18px;border-radius:10px;font-size:15px;min-height:49px}
+.bci-launcher .portal-header.one-door-hero .central-account:hover{background:#e4efff;color:#163d79}
+.door-visual{position:absolute;right:0;bottom:0;width:340px;height:260px;pointer-events:none;opacity:.86}
+.door-orbit{position:absolute;left:53px;top:28px;width:240px;height:190px;transform:rotate(-26deg);border:1px solid #cce7ff50;border-radius:50%}
+.door-orbit.orbit-two{transform:rotate(30deg);top:18px;left:42px;width:260px;height:210px}
+.door-lock{position:absolute;left:136px;top:93px;background:#d8eaff;color:#12396c;display:grid;place-items:center;width:74px;height:74px;border-radius:23px;box-shadow:0 0 45px #8cc4ff55}
+.door-lock svg{width:36px;height:36px}.orbit-app{position:absolute;width:56px;height:56px;object-fit:contain;border-radius:17px;background:#f5f9ff;box-shadow:0 6px 20px #10224660;padding:6px}.orbit-a{left:53px;top:19px}.orbit-b{right:33px;top:28px}.orbit-c{left:25px;bottom:38px}.orbit-d{right:49px;bottom:20px}
+.section-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.section-head p{margin:0 0 12px;color:#5a6b86;font-size:12px;font-weight:650}
+.bci-launcher .public-section .apps>.direct-app{display:flex;flex-direction:row;text-align:left;align-items:center;gap:10px;justify-content:flex-start;grid-column:span 2;min-height:80px}
+.public-section .app-title small{font-size:11px}
+.bci-launcher .public-section .app-icon{width:47px;height:47px;flex:0 0 47px;border-radius:12px}
+.public-section .app-chevron{display:none}.bci-launcher .legacy-section{margin-top:16px;border:1px solid #cfdbec;background:#f7faff;border-radius:14px;padding:0 14px}
+.legacy-section summary{min-height:58px;display:flex;justify-content:space-between;gap:12px;align-items:center;cursor:pointer;list-style:none;color:#213959}
+.legacy-section summary::-webkit-details-marker{display:none}.legacy-section summary strong,.legacy-section summary small{display:block}.legacy-section summary strong{font-size:14px}.legacy-section summary small{font-size:12px;color:#526681;margin-top:3px}.legacy-section summary:focus-visible{outline:2px solid #2457a1;outline-offset:3px}.details-chevron{font-size:22px}.legacy-section[open] .details-chevron{transform:rotate(180deg)}
+.legacy-section nav{margin:0 0 14px}.legacy-section .portal-project-feedback{margin:0 0 10px}
+.one-door-account #account{max-width:940px;margin-top:24px}.workspace-section-title{font-size:17px;color:#203759;margin:18px 0 10px}
+.one-door-account .account-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 16px;padding:0;border:0;background:transparent}
+.one-door-account .account-links a:not([hidden]){display:flex;align-items:center;gap:10px;padding:13px 11px;border:1px solid #dce5f1!important;background:#f7faff;border-radius:14px;min-height:76px}
+.one-door-account .account-links a:hover{border-color:#8aafe1!important;background:#ecf4ff}
+.one-door-account .workspace-icon{flex:0 0 48px;width:48px;height:48px;object-fit:contain;border-radius:12px;background:#edf3fb;padding:4px}
+.one-door-account .workspace-copy{min-width:0;display:grid;gap:4px;flex:1;color:#162f58}.one-door-account .workspace-copy strong{font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.one-door-account .account-links .workspace-copy span{font-size:12px;color:#536986;line-height:1.3;overflow-wrap:anywhere}
+.one-door-account .account-links a>span:last-child{font-size:22px;flex-shrink:0;color:#406b9f}
+.workspace-direct{display:flex;flex-wrap:wrap;gap:6px;padding:12px 0;border-top:1px solid #e1e8f2;margin-top:8px}
+.workspace-direct a{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:9px;background:#edf4fc;color:#194a99;text-decoration:none;font-weight:650;font-size:12px}
+.one-door-account .account-return{padding:10px 13px;min-height:44px}
+@media(max-width:700px){
+ .bci-launcher .portal-header.one-door-hero{padding:18px!important;min-height:0;gap:18px}
+ .one-door-hero .door-visual{width:280px;height:220px;right:-105px;bottom:-20px;opacity:.35;z-index:-1;transform:scale(.9)}
+ .door-intro h2{font-size:33px;max-width:310px}.desktop-break{display:none}
+ .bci-launcher .portal-header.one-door-hero .central-account{width:100%}
+ .bci-launcher .public-section .apps{grid-template-columns:repeat(1,minmax(0,1fr))}
+ .bci-launcher .public-section .apps>.direct-app{grid-column:auto;min-height:64px;padding:9px 12px}
+ .public-section .app-title small{font-size:12px}.bci-launcher .public-section .apps>.direct-app .app-name{font-size:14px}
+ .one-door-account #account{margin-top:12px;padding:16px}
+ .one-door-account .account-links{grid-template-columns:repeat(1,minmax(0,1fr));gap:8px}
+ .one-door-account .account-links a:not([hidden]){min-height:65px;padding:9px 12px}
+ .one-door-account .workspace-icon{width:43px;height:43px;flex-basis:43px}
+}
+@media(max-width:350px){.door-intro h2{font-size:28px}.door-intro>p:not(.door-kicker){font-size:13px}}
+/* Keep text stacked consistently; compact tiles expose more applications on phones. */
+.one-door-account .account-links a .workspace-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important}
+.one-door-account .account-links a .workspace-copy strong{display:block;max-width:100%}
+.one-door-account .account-links a .workspace-copy span{display:block;max-width:100%}
+@media(min-width:900px){.one-door-account .account-links{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .one-door-hero .door-visual{opacity:.15}
+ .one-door-account .account-links{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .one-door-account .account-links a:not([hidden]){position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:7px;min-height:124px;padding:10px}
+ .one-door-account .account-links a .workspace-copy{justify-content:flex-start!important;flex:1;max-width:100%}
+ .one-door-account .account-links a .workspace-copy strong{font-size:14px}
+ .one-door-account .account-links a .workspace-copy span{font-size:11px}
+ .one-door-account .account-links a>span:last-child{position:absolute;top:15px;right:11px}
+}

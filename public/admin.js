@@ -1,11 +1,13 @@
+import {APPLICATION_ROLES,inheritedPolicies} from './app-access.js';
 import {initializeApp,deleteApp} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,setPersistence,inMemoryPersistence,signOut} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
 const config={apiKey:'AIzaSyAGyE8As4XjSDUI6Z-as__kZ4D6y88k2ag',authDomain:'blue-connect-mobile.firebaseapp.com',projectId:'blue-connect-mobile',appId:'1:325049467863:web:06434f6240e35ad786c192'};
 const auth=getAuth(initializeApp(config));
 const $=id=>document.getElementById(id);
 const message=text=>{$('message').textContent=text;};
-const errors={PASSWORD_ADMIN_NOT_CONFIGURED:'Pengaturan password akun existing memerlukan koneksi Firebase Admin pada server.',INVALID_PASSWORD:'Password harus 8–128 karakter.',PASSWORD_ADMIN_AUTH_FAILED:'Koneksi Firebase Admin belum berhasil. Periksa kredensial server.',PASSWORD_UPDATE_FAILED:'Firebase menolak perubahan password. Periksa izin akun layanan dan kebijakan password.',PASSWORD_UPDATE_UNCONFIRMED:'Hasil perubahan password belum terkonfirmasi. Coba login dengan password baru sebelum mengulang.',PROJECT_RESPONSE_NOT_JSON:'Backend Project mengirim halaman web, bukan respons API. Periksa deployment Apps Script dan akses web app.',PROJECT_GOOGLE_AUTH_REQUIRED:'Apps Script Project memerlukan otorisasi Google. Jalankan authorizePortalConnection_ sebagai pemilik deployment dan setujui izinnya.',PROJECT_ADMIN_AUTH_FAILED:'Backend Project belum berhasil memvalidasi akun admin melalui Mobile. Periksa izin koneksi Apps Script dan akses akun admin.',PROJECT_USER_NOT_FOUND:'ID akun Project tidak ditemukan. Periksa USER_ID pada sheet USERS.',PROJECT_ACCOUNT_ROLE_OR_STATUS_CHANGED:'Peran atau status akun Project tidak sesuai. Pastikan akun AKTIF dan perannya sama dengan usulan.',PROJECT_BACKEND_OUTDATED:'Deployment backend Project belum menyediakan fungsi verifikasi. Periksa deployment Apps Script terbaru.',PROJECT_UPSTREAM_REJECTED:'Server Project menolak permintaan. Periksa akses deployment Apps Script.',VERIFICATION_REQUIRED:'Klik Verifikasi lagi; hasil verifikasi berlaku 5 menit dan hanya untuk admin yang memeriksa.',PROJECT_ROLE_MISMATCH:'Peran akun Project berbeda dari usulan. Batalkan dan buat permintaan dengan peran akun yang benar.',PROJECT_ACCOUNT_CHANGED:'Identitas akun berubah setelah diperiksa. Verifikasi ulang.',PROJECT_VERIFICATION_FAILED:'Project belum dapat memverifikasi akun. Pastikan ID, peran, status aktif, dan deployment backend benar.',PROJECT_CONNECTION_FAILED:'Koneksi Project gagal. Coba Verifikasi kembali.',EXISTING_LINK_REASSIGNMENT_BLOCKED:'Pegawai sudah memiliki hubungan akun lain. Pemindahan hubungan perlu penanganan khusus.',PAYMENT_CONNECTOR_NOT_READY:'Konektor Payment belum diaktifkan.',ADMIN_REQUIRED:'Akun Anda tidak memiliki akses administrator.',DATABASE_NOT_CONFIGURED:'Penyimpanan pengaturan belum diaktifkan. Ikuti panduan aktivasi administrator.',ACCESS_DENIED:'Akses akun dinonaktifkan.',USER_ALREADY_EXISTS:'Pengguna sudah terdaftar.',REQUEST_ALREADY_PENDING:'Sudah ada pengaturan koneksi yang menunggu verifikasi.',ACCOUNT_ALREADY_LINKED:'Akun lama telah dihubungkan ke pengguna lain.',CONFLICT_REFRESH_REQUIRED:'Data berubah. Muat ulang sebelum menyimpan.',ADMIN_DEACTIVATION_REQUIRES_CONFIGURATION:'Akun administrator dilindungi. Ubah penetapan admin melalui konfigurasi pemilik.'};
+const errors={INVALID_APP_POLICY:'Pilihan hak akses tidak valid.',ACCESS_POLICY_UNAVAILABLE:'Pusat hak akses belum siap.',TARGET_USER_INACTIVE:'Aktifkan akun pegawai sebelum menyimpan akses.',ADMIN_ROLE_REQUIRES_PORTAL_ADMIN:'Peran Admin hanya tersedia bagi administrator BCI yang terdaftar.',PASSWORD_ADMIN_NOT_CONFIGURED:'Pengaturan password akun existing memerlukan koneksi Firebase Admin pada server.',INVALID_PASSWORD:'Password harus 8–128 karakter.',PASSWORD_ADMIN_AUTH_FAILED:'Koneksi Firebase Admin belum berhasil. Periksa kredensial server.',PASSWORD_UPDATE_FAILED:'Firebase menolak perubahan password. Periksa izin akun layanan dan kebijakan password.',PASSWORD_UPDATE_UNCONFIRMED:'Hasil perubahan password belum terkonfirmasi. Coba login dengan password baru sebelum mengulang.',PROJECT_RESPONSE_NOT_JSON:'Backend Project mengirim halaman web, bukan respons API. Periksa deployment Apps Script dan akses web app.',PROJECT_GOOGLE_AUTH_REQUIRED:'Apps Script Project memerlukan otorisasi Google. Jalankan authorizePortalConnection_ sebagai pemilik deployment dan setujui izinnya.',PROJECT_ADMIN_AUTH_FAILED:'Backend Project belum berhasil memvalidasi akun admin melalui Mobile. Periksa izin koneksi Apps Script dan akses akun admin.',PROJECT_USER_NOT_FOUND:'ID akun Project tidak ditemukan. Periksa USER_ID pada sheet USERS.',PROJECT_ACCOUNT_ROLE_OR_STATUS_CHANGED:'Peran atau status akun Project tidak sesuai. Pastikan akun AKTIF dan perannya sama dengan usulan.',PROJECT_BACKEND_OUTDATED:'Deployment backend Project belum menyediakan fungsi verifikasi. Periksa deployment Apps Script terbaru.',PROJECT_UPSTREAM_REJECTED:'Server Project menolak permintaan. Periksa akses deployment Apps Script.',VERIFICATION_REQUIRED:'Klik Verifikasi lagi; hasil verifikasi berlaku 5 menit dan hanya untuk admin yang memeriksa.',PROJECT_ROLE_MISMATCH:'Peran akun Project berbeda dari usulan. Batalkan dan buat permintaan dengan peran akun yang benar.',PROJECT_ACCOUNT_CHANGED:'Identitas akun berubah setelah diperiksa. Verifikasi ulang.',PROJECT_VERIFICATION_FAILED:'Project belum dapat memverifikasi akun. Pastikan ID, peran, status aktif, dan deployment backend benar.',PROJECT_CONNECTION_FAILED:'Koneksi Project gagal. Coba Verifikasi kembali.',EXISTING_LINK_REASSIGNMENT_BLOCKED:'Pegawai sudah memiliki hubungan akun lain. Pemindahan hubungan perlu penanganan khusus.',PAYMENT_CONNECTOR_NOT_READY:'Konektor Payment belum diaktifkan.',ADMIN_REQUIRED:'Akun Anda tidak memiliki akses administrator.',DATABASE_NOT_CONFIGURED:'Penyimpanan pengaturan belum diaktifkan. Ikuti panduan aktivasi administrator.',ACCESS_DENIED:'Akses akun dinonaktifkan.',USER_ALREADY_EXISTS:'Pengguna sudah terdaftar.',REQUEST_ALREADY_PENDING:'Sudah ada pengaturan koneksi yang menunggu verifikasi.',ACCOUNT_ALREADY_LINKED:'Akun lama telah dihubungkan ke pengguna lain.',CONFLICT_REFRESH_REQUIRED:'Data berubah. Muat ulang sebelum menyimpan.',ADMIN_DEACTIVATION_REQUIRES_CONFIGURATION:'Akun administrator dilindungi. Ubah penetapan admin melalui konfigurasi pemilik.'};
 let generation=0,busy=false;
+let policyUsers=[],policyReady=false;
 async function api(path,body){
  if(!auth.currentUser)throw Error('Silakan login melalui portal.');
  const token=await auth.currentUser.getIdToken();
@@ -20,13 +22,60 @@ async function api(path,body){
  if(!response.ok){const code=typeof data.error==='string' && /^[A-Z_]{1,80}$/.test(data.error)?data.error:'';throw Error((errors[code]||'Permintaan gagal. Periksa data dan coba lagi.')+(code?' ['+code+']':''));}return data;
 }
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
+const appLabels={project:'Project',finance:'Finance',hr:'HR',gudang:'Gudang & Material',payment:'Invoice internal',administrasi:'Administrasi',management:'Dashboard Manajemen'};
+const appIcons={project:'project-v1.webp',finance:'finance-v1.webp',hr:'hr-v2.webp',gudang:'gudang-v1.webp',payment:'invoice-v1.webp',administrasi:'administrasi-v2.webp',management:'management-v1.svg'};
+const roleLabels={ADMIN:'Admin',HR:'HR',EMPLOYEE:'Pegawai',MANAGER:'Atasan',FINANCE:'Finance',GUDANG:'Gudang',STAF:'Staf',READER:'Pembaca',OPERATOR:'Operator',UPLOADER:'Uploader',SUPERVISOR:'Supervisor',PLANNING:'Planning',PROJEK:'Project'};
+function updatePolicyCounts(){
+ const counts={assigned:0,blocked:0,inherit:0};
+ for(const app of Object.keys(APPLICATION_ROLES)){
+  const select=$('policy-'+app);if(!select)continue;
+  const mode=select.value==='DENY'?'blocked':select.value==='INHERIT'?'inherit':'assigned';counts[mode]++;
+ }
+ for(const [mode,count] of Object.entries(counts))$('count-'+mode).textContent=String(count);
+}
+function renderPolicyControls(){
+ const uid=$('access-user').value,user=policyUsers.find(u=>u.uid===uid),grid=$('access-policy-grid');grid.replaceChildren();
+ if(!user)return;
+ $('access-identity').textContent=user.email||'';
+ const policy=user.appPolicies||inheritedPolicies();
+ for(const [app,roles] of Object.entries(APPLICATION_ROLES)){
+  const card=node('div','');card.className='access-policy-card';
+  const icon=node('img','');icon.src='/icons/apps/'+appIcons[app];icon.alt='';icon.width=40;icon.height=40;
+  const label=node('label',appLabels[app]);label.htmlFor='policy-'+app;
+  const select=node('select','');select.id='policy-'+app;select.setAttribute('aria-label','Akses '+app);
+  const choices=[['INHERIT','Ikuti izin lama'],['DENY','Blokir BCI'],...roles.filter(r=>r!=='ADMIN'||app==='project'||user.portalAdmin===true).map(r=>[r,roleLabels[r]||r])];
+  for(const [value,text] of choices){const option=node('option',text);option.value=value;select.append(option);}
+  if(!choices.some(([value])=>value===policy[app])){const option=node('option','Peran lama tidak tersedia');option.value=policy[app];option.disabled=true;select.append(option);}
+  select.value=policy[app];select.disabled=!user.active;const state=()=>{card.dataset.mode=select.value==='DENY'?'blocked':select.value==='INHERIT'?'inherit':'assigned';};select.addEventListener('change',()=>{state();updatePolicyCounts();});state();
+  card.append(icon,label,select);grid.append(card);
+ }
+ updatePolicyCounts();$('access-save').disabled=!user.active;$('access-feedback').textContent=user.active?'':'Akun pegawai sedang nonaktif.';
+}
+function loadPolicyUsers(data){
+ const previous=$('access-user').value;policyUsers=data.users||[];policyReady=data.policyReady===true;
+ $('access-center').hidden=false;$('policy-unavailable').hidden=policyReady;$('access-form').hidden=!policyReady||policyUsers.length===0;
+ $('access-user').replaceChildren();
+ for(const user of policyUsers){const option=node('option',user.name+(policyUsers.filter(v=>v.name===user.name).length>1&&user.email?' • '+user.email:''));option.value=user.uid;$('access-user').append(option);}
+ if(policyUsers.some(u=>u.uid===previous))$('access-user').value=previous;
+ if(policyReady&&policyUsers.length)renderPolicyControls();
+}
+$('access-user').addEventListener('change',renderPolicyControls);
+$('access-reset').addEventListener('click',renderPolicyControls);
+$('access-form').addEventListener('submit',event=>{
+ event.preventDefault();const user=policyUsers.find(row=>row.uid===$('access-user').value);
+ if(!policyReady||!user?.active)return;
+ const policies=Object.fromEntries(Object.keys(APPLICATION_ROLES).map(app=>[app,$('policy-'+app).value]));
+ if(!confirm('Simpan perubahan akses login BCI untuk '+user.name+'? Peran harus cocok dengan akun aplikasi. Sesi lama tidak otomatis dicabut.'))return;
+ action(async()=>{await api('app-access',{uid:user.uid,revision:user.revision,policies,confirmed:true});await load();$('access-feedback').textContent='Hak akses berhasil disimpan.';message('Hak akses login BCI disimpan.');},$('access-feedback'));
+});
 async function load(){
  const current=++generation;
  const [data,log]=await Promise.all([api('users'),api('audit')]);if(current!==generation)return;
- $('admin-content').hidden=false;$('users').replaceChildren();$('link-uid').replaceChildren();$('requests').replaceChildren();$('audit').replaceChildren();
+ $('admin-content').hidden=false;loadPolicyUsers(data);$('users').replaceChildren();$('link-uid').replaceChildren();$('requests').replaceChildren();$('audit').replaceChildren();
  for(const user of data.users){
   const box=node('article','');box.append(node('h3',user.name),node('p',(user.email||user.uid)+' · '+(user.active?'Aktif':'Nonaktif')),node('p',user.project_user_id?'Project: '+user.project_user_id:'Project belum terhubung'));
   const button=node('button',user.active?'Nonaktifkan':'Aktifkan');button.className='secondary';button.addEventListener('click',()=>action(async()=>{if(!confirm('Ubah status akses portal untuk '+user.name+'? Sesi Project/Payment yang sudah berjalan belum otomatis dicabut.'))return;await api('user-status',{uid:user.uid,active:!user.active,revision:user.revision});await load();message('Status pengguna disimpan.');}));box.append(button);
+  if(policyReady){const manage=node('button','Atur hak akses');manage.className='secondary';manage.addEventListener('click',()=>{$('access-user').value=user.uid;renderPolicyControls();$('access-center').scrollIntoView({block:'start'});$('access-user').focus({preventScroll:true});});box.append(manage);}
   const passwordForm=node('form',''),passwordInput=node('input',''),passwordLabel=node('label','Password baru (minimal 8 karakter)'),passwordButton=node('button','Atur password'),passwordFeedback=node('p','');
   passwordInput.type='password';passwordInput.autocomplete='new-password';passwordInput.minLength=8;passwordInput.maxLength=128;passwordInput.required=true;passwordLabel.append(passwordInput);passwordButton.type='submit';passwordFeedback.setAttribute('role','status');passwordForm.append(passwordLabel,passwordButton,passwordFeedback);
   passwordForm.addEventListener('submit',event=>{event.preventDefault();action(async()=>{
@@ -55,9 +104,16 @@ async function load(){
  },preview));box.append(verify,preview);
  }
  const cancel=node('button','Batalkan pengaturan');cancel.className='secondary';cancel.addEventListener('click',()=>action(async()=>{await api('cancel-request',{id:item.id});await load();message('Pengaturan dibatalkan. Anda dapat membuat pengaturan pengganti.');}));box.append(cancel);$('requests').append(box);}
- for(const item of log.events)$('audit').append(node('p',item.created_at+' · '+item.action+' · '+item.target_uid));
+ for(const item of log.events){
+  const target=data.users.find(u=>u.uid===item.target_uid);
+  if(item.action==='SET_APP_ACCESS'){
+   let changes=[];try{const detail=JSON.parse(item.detail);changes=Object.keys(APPLICATION_ROLES).filter(a=>detail.before[a]!==detail.after[a]).map(a=>appLabels[a]+': '+(roleLabels[detail.after[a]]||({INHERIT:'Ikuti izin aplikasi',DENY:'Diblokir'}[detail.after[a]])||'Diperbarui'));}catch{}
+   $('audit').append(node('p',item.created_at+' · Hak akses '+(target?.name||'pegawai')+(changes.length?' · '+changes.join('; '):'')));
+  }else $('audit').append(node('p',item.created_at+' · '+item.action+' · '+(target?.name||item.target_uid)));
+ }
+
 }
-async function action(fn,feedback){if(busy)return;busy=true;if(feedback)feedback.textContent='Memproses permintaan Project…';document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){const text=e.message||'Permintaan gagal.';message(text);if(feedback)feedback.textContent=text;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
+async function action(fn,feedback){if(busy)return;busy=true;if(feedback)feedback.textContent='Memproses permintaan…';document.querySelectorAll('button').forEach(b=>b.disabled=true);try{await fn();}catch(e){const text=e.message||'Permintaan gagal.';message(text);if(feedback)feedback.textContent=text;}finally{busy=false;document.querySelectorAll('button').forEach(b=>b.disabled=false);}}
 $('refresh').addEventListener('click',()=>action(load));
 $('create-mode').addEventListener('change',()=>{$('uid-field').hidden=$('create-mode').value==='new';$('user-uid').required=$('create-mode').value==='existing';$('password-field').hidden=$('create-mode').value==='existing';$('user-password').required=$('create-mode').value==='new';$('user-password').value='';});
 $('new-project').addEventListener('change',()=>{$('new-role-field').hidden=!$('new-project').checked;});
@@ -70,7 +126,7 @@ $('user-form').addEventListener('submit',event=>{event.preventDefault();action(a
   const secondary=initializeApp(config,'provision-'+crypto.randomUUID());const secondaryAuth=getAuth(secondary);
   try{await setPersistence(secondaryAuth,inMemoryPersistence);const password=$('user-password').value;if(password.length<8||password.length>128)throw Error('Password harus 8–128 karakter.');const result=await createUserWithEmailAndPassword(secondaryAuth,email,password);uid=result.user.uid;created=true;$('user-password').value='';await signOut(secondaryAuth);}finally{await deleteApp(secondary);}
  }
- try{await api('users',{uid,email,name,active:true});}catch(error){if(created){$('create-mode').value='existing';$('uid-field').hidden=false;$('user-uid').value=uid;message('Akun Firebase sudah dibuat, tetapi penyimpanan akses belum terkonfirmasi. UID: '+uid+'. Muat ulang daftar sebelum mencoba mendaftarkan akun existing.');return;}throw error;}
+ try{await api('users',{uid,email,name,active:true,projectRequested});}catch(error){if(created){$('create-mode').value='existing';$('uid-field').hidden=false;$('user-uid').value=uid;message('Akun Firebase sudah dibuat, tetapi penyimpanan akses belum terkonfirmasi. UID: '+uid+'. Muat ulang daftar sebelum mencoba mendaftarkan akun existing.');return;}throw error;}
  let projectReady=false,projectError='';
  if(projectRequested){
   try{
@@ -88,4 +144,4 @@ function roles(){const payment=$('application').value==='payment';$('role').repl
 $('application').addEventListener('change',roles);roles();
 $('link-mode').addEventListener('change',()=>{const linked=$('link-mode').value==='link';$('legacy-field').hidden=!linked;$('legacy-id').required=linked;});
 $('link-form').addEventListener('submit',event=>{event.preventDefault();action(async()=>{await api('link-requests',{uid:$('link-uid').value,application:$('application').value,mode:$('link-mode').value,legacyId:$('legacy-id').value,role:$('role').value,confirmed:$('confirmed').checked});await load();message('Pengaturan tersimpan sebagai menunggu verifikasi. Belum ada perubahan pada akun atau transaksi aplikasi tujuan.');});});
-onAuthStateChanged(auth,user=>{generation++;$('admin-content').hidden=true;if(!user){message('Silakan login melalui portal terlebih dahulu.');return;}action(async()=>{await load();message('Kelola pengguna dan pengaturan koneksi aplikasi.');});});
+onAuthStateChanged(auth,user=>{generation++;policyUsers=[];policyReady=false;$('access-policy-grid').replaceChildren();$('admin-content').hidden=true;if(!user){message('Silakan login melalui portal terlebih dahulu.');return;}action(async()=>{await load();message('Kelola pengguna dan pengaturan koneksi aplikasi.');});});

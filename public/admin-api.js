@@ -1,3 +1,4 @@
+import {accessPolicyEnabled,parsePolicies,inheritedPolicies,saveAppPolicies} from './app-access.js';
 import {readBoundedText} from './request-body.js';
 import {setUserPassword,validatePassword} from './firebase-admin.js';
 import {ensureLinkTables,projectAuthorization,processProjectLink} from './project-links.js';
@@ -40,7 +41,18 @@ export async function adminApi(request,env,claims){
  if(request.method==='GET'&&url.pathname==='/api/admin/users'){
   const users=await db.prepare('SELECT uid,email,name,active,project_enabled,project_user_id,revision,updated_at FROM portal_users ORDER BY name LIMIT 200').all();
   const requests=await db.prepare("SELECT r.* FROM account_requests r WHERE r.status='pending_review' AND NOT EXISTS(SELECT 1 FROM account_link_applied a WHERE a.request_id=r.id) ORDER BY r.created_at DESC LIMIT 200").all();
-  return {users:users.results,requests:requests.results};
+  const policyReady=accessPolicyEnabled(env);
+  const userRows=users.results;
+  if(policyReady){
+   const policyRows=(await db.prepare('SELECT a.uid,a.policies FROM portal_application_access a JOIN (SELECT uid FROM portal_users ORDER BY name LIMIT 200) u ON u.uid=a.uid').all()).results;
+   const byUid=new Map(policyRows.map(row=>[row.uid,row.policies]));
+   // Do not issue one database request per employee.
+   for(const user of userRows){
+    try{user.appPolicies=byUid.has(user.uid)?parsePolicies(JSON.parse(byUid.get(user.uid))):inheritedPolicies();}catch{throw err('ACCESS_POLICY_UNAVAILABLE',503);}
+    user.portalAdmin=isPortalAdmin(user.uid,env);
+   }
+  }
+  return {users:userRows,requests:requests.results,policyReady};
  }
  if(request.method==='GET'&&url.pathname==='/api/admin/audit')return {events:(await db.prepare('SELECT * FROM portal_audit ORDER BY created_at DESC LIMIT 100').all()).results};
  if(request.method!=='POST')throw err('METHOD_NOT_ALLOWED',405);
@@ -51,6 +63,7 @@ export async function adminApi(request,env,claims){
  if(!input||typeof input!=='object'||Array.isArray(input))throw err('INVALID_JSON');
  if(url.pathname==='/api/admin/verify-project-link')return processProjectLink(request,env,claims,input,false);
  if(url.pathname==='/api/admin/apply-project-link')return processProjectLink(request,env,claims,input,true);
+ if(url.pathname==='/api/admin/app-access')return saveAppPolicies(db,env,claims,input,at);
  if(url.pathname==='/api/admin/user-password'){
   if(typeof input.uid!=='string'||input.confirmed!==true)throw err('INVALID_USER');
   validatePassword(input.password);
@@ -68,10 +81,20 @@ export async function adminApi(request,env,claims){
   if(existing)throw err('USER_ALREADY_EXISTS',409);
   let previous;try{previous=JSON.parse(env.PORTAL_MEMBERS_JSON||'{}')[user.uid];}catch{}
   const previousId=previous?.project?.enabled===true && typeof previous.project.userId==='string' ? previous.project.userId : null;
-  await db.batch([
+  const statements=[
    db.prepare('INSERT INTO portal_users(uid,email,name,active,project_enabled,project_user_id,updated_at) VALUES(?,?,?,?,?,?,?)').bind(user.uid,user.email,user.name,user.active,previousId?1:0,previousId,at),
    audit(db,claims.sub,'REGISTER_USER',user.uid,{name:user.name,email:user.email,active:user.active},at)
-  ]);return {success:true};
+  ];
+  // New central members begin with no application access until an admin chooses.
+  // Static existing memberships retain their previous rights when registered.
+  if(accessPolicyEnabled(env)&&previous?.active!==true){
+   let readers={};try{readers=JSON.parse(env.MANAGEMENT_READERS_JSON||'{}');}catch{}
+   const policies=Object.fromEntries(Object.keys(inheritedPolicies()).map(app=>[app,'DENY']));
+   if(input.projectRequested===true)policies.project='INHERIT'; // still requires native verified mapping
+   if(isPortalAdmin(user.uid,env)||(typeof readers?.[user.uid]==='string'&&readers[user.uid].toLowerCase()===user.email))policies.management='INHERIT';
+   statements.push(db.prepare('INSERT INTO portal_application_access(uid,policies,change_id,updated_at) VALUES(?,?,?,?)').bind(user.uid,JSON.stringify(policies),crypto.randomUUID(),at));
+  }
+  await db.batch(statements);return {success:true};
  }
  if(url.pathname==='/api/admin/user-status'){
   if(typeof input.uid!=='string'||typeof input.active!=='boolean'||!Number.isInteger(input.revision))throw err('INVALID_USER');

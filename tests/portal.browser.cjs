@@ -10,16 +10,17 @@ const base='https://mobile.test',types={'.html':'text/html','.css':'text/css','.
    const f=path.join('public',u.pathname==='/'?'index.html':u.pathname.slice(1));if(!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});return route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)});
   });
   await page.goto(base);await page.locator('main').waitFor();await page.evaluate(()=>Promise.all([...document.images].map(i=>i.decode())));
-  assert.equal(await page.locator('.app').count(),11);assert.equal(await page.locator('#central-account').evaluate(e=>e.getBoundingClientRect().height>=44),true);assert.equal(await page.locator(':root').evaluate(e=>getComputedStyle(e).getPropertyValue('--bci-hit').trim()),'44px');assert.equal(await page.locator('#central-account').getAttribute('href'),'/account.html');assert.equal(await page.locator('#central-account').evaluate(e=>getComputedStyle(e).color),'rgb(255, 255, 255)','premium account link remains legible on dark brand header');
+  assert.equal(await page.locator('.app').count(),11);assert.equal(await page.locator('#central-account').evaluate(e=>e.getBoundingClientRect().height>=44),true);assert.equal(await page.locator(':root').evaluate(e=>getComputedStyle(e).getPropertyValue('--bci-hit').trim()),'44px');assert.equal(await page.locator('#central-account').getAttribute('href'),'/account.html');assert.equal(await page.locator('#central-account').evaluate(e=>getComputedStyle(e).color),'rgb(22, 61, 121)','primary account button remains legible');
   assert.equal(await page.locator('a[href="/project/"]').count(),1);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow at '+width);
-  for(const app of await page.locator('.app').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
+  for(const app of await page.locator('.app:visible').all()){const box=await app.boundingBox();assert(box&&box.width>=44&&box.height>=44);}
   assert.deepEqual(errors,[]);
   if(process.env.BCI_UI_DIR&&[390,768,1024,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-portal.png'),animations:'disabled',fullPage:true});}
-  for(const app of ['invoice','project','finance','gudang','hr','administrasi','followup']){
+  assert.equal(await page.locator('.legacy-section').getAttribute('open'),null); for(const app of ['invoice','project','finance','gudang','hr','administrasi','followup']){
+   if(['project','finance','gudang','hr'].includes(app)&&!await page.locator('.legacy-section').evaluate(x=>x.open))await page.locator('.legacy-section summary').click();
    await page.locator('a[href="/'+app+'/"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/'+app+'/');await page.goBack();
   }
-  await page.locator('.app[href="/management.html"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/management.html');
+  if(!await page.locator('.legacy-section').evaluate(x=>x.open))await page.locator('.legacy-section summary').click();await page.locator('.app[href="/management.html"]').click();await page.getByRole('heading',{name:'Simulasi aplikasi'}).waitFor();assert.equal(new URL(page.url()).pathname,'/management.html');
   await page.close();
  }}finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});
