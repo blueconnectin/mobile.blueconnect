@@ -1,5 +1,5 @@
 const {chromium}=require(process.env.BCI_PLAYWRIGHT||'playwright'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
-const origin='https://mobile-admin.test',types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.png':'image/png','.ico':'image/x-icon'};
+const origin='https://mobile-admin.test',types={'.html':'text/html','.css':'text/css','.js':'application/javascript','.png':'image/png','.svg':'image/svg+xml','.webp':'image/webp','.ico':'image/x-icon'};
 const app='export const initializeApp=()=>({});export const deleteApp=async()=>{};';
 const auth=`const user={getIdToken:async()=> 'test-token'};const state={currentUser:user};export const getAuth=()=>state;export const onAuthStateChanged=(auth,fn)=>fn(user);export const createUserWithEmailAndPassword=async()=>{throw Error('No writes')};export const setPersistence=async()=>{};export const inMemoryPersistence={};export const signOut=async()=>{};`;
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BCI_CHROME?{executablePath:process.env.BCI_CHROME}:{})});try{
@@ -17,11 +17,11 @@ const auth=`const user={getIdToken:async()=> 'test-token'};const state={currentU
  });
  await page.goto(origin+'/admin.html');await page.waitForFunction(()=>document.getElementById('message').textContent.includes('ADMIN_REQUIRED'));assert.equal(await page.locator('#admin-content').isVisible(),false);
  authorized=true;await page.reload();await page.locator('#users article').first().waitFor();assert.equal(await page.locator('#users article').count(),2);
- await page.locator('#create-mode').selectOption('existing');assert.equal(await page.locator('#uid-field').isVisible(),true);assert.equal(await page.locator('#password-field').isVisible(),false);await page.locator('#create-mode').selectOption('new');assert.equal(await page.locator('#password-field').isVisible(),true);
+ await page.locator('#add-user').click();await page.locator('#create-mode').selectOption('existing');assert.equal(await page.locator('#uid-field').isVisible(),true);assert.equal(await page.locator('#password-field').isVisible(),false);await page.locator('#create-mode').selectOption('new');assert.equal(await page.locator('#password-field').isVisible(),true);
  await page.locator('#new-project').check();assert.equal(await page.locator('#new-role-field').isVisible(),true);await page.locator('#new-project').uncheck();
- await page.locator('#admin-content details>summary').click();assert.equal(await page.locator('#audit p').isVisible(),true);
+ await page.locator('#close-create').click();await page.locator('[data-view=connections]').click();assert.equal(await page.locator('#link-form').isVisible(),true);assert.equal(await page.locator('#requests article').count(),1);await page.locator('[data-view=history]').click();assert.equal(await page.locator('#audit p').isVisible(),true);
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'admin overflow '+width);
- const overflow=await page.locator('#users article').evaluateAll(es=>es.map(e=>e.scrollWidth-e.clientWidth));assert.ok(overflow.every(v=>v<3),'long user card overflow '+width+' '+overflow);
+ await page.locator('[data-view=directory]').click();const overflow=await page.locator('#users article').evaluateAll(es=>es.map(e=>e.scrollWidth-e.clientWidth));assert.ok(overflow.every(v=>v<3),'long user card overflow '+width+' '+overflow);
  assert.equal(writes,0);assert.deepEqual(errors,[]);
  if(process.env.BCI_UI_DIR&&[390,768,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-admin.png'),fullPage:true,animations:'disabled'});}
  await page.close();console.log('PASS central admin '+width)
