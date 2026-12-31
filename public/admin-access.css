@@ -1,0 +1,82 @@
+.bci-admin #admin-content .access-center{
+ margin:16px 0 24px;padding:0;border:1px solid #d7e3f1;
+ border-radius:20px;background:#fff;overflow:hidden;box-shadow:0 14px 42px #142c5210;scroll-margin-top:16px
+}
+.access-heading{
+ position:relative;isolation:isolate;display:flex;justify-content:space-between;align-items:center;gap:14px;
+ padding:24px 26px;background:radial-gradient(ellipse at 100% 0%,#2b5c9b 0,transparent 60%),#112a50;color:#fff;
+ overflow:hidden
+}
+.access-heading:after{content:"";position:absolute;width:220px;height:220px;right:-48px;top:-91px;border:1px solid #bde3ff30;border-radius:50%;box-shadow:0 0 0 24px #a6d7ff0c,0 0 0 48px #a6d7ff06;z-index:-1}
+.access-brand{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:750;letter-spacing:.07em;color:#d4e7ff}
+.access-brand img{border-radius:7px;object-fit:contain;width:25px;height:25px}
+.bci-admin #admin-content .access-center h2{font-size:29px;font-weight:800;letter-spacing:-.055em;margin:9px 0 0;color:#fff;line-height:1.1}
+.bci-admin #admin-content .access-heading p{color:#ccdef6;margin:7px 0 0;font-size:13px;line-height:1.4}
+.access-shield{display:grid;place-items:center;width:62px;height:62px;flex:0 0 62px;color:#c8e5ff;border:1px solid #c8e5ff48;background:#c8e5ff15;border-radius:19px}
+.access-shield svg{width:37px;height:37px}
+.bci-admin #admin-content #access-form{display:grid;grid-template-columns:minmax(0,1fr);gap:15px;margin:0;padding:20px 24px 24px}
+.bci-admin #admin-content #access-form[hidden]{display:none!important}
+.bci-admin #admin-content #policy-unavailable{margin:15px;padding:10px;background:#eef4fb;border-radius:8px;color:#35577b}
+.bci-admin #admin-content .access-user-label{display:grid;gap:5px;font-size:12px;font-weight:750;color:#52657f}
+.bci-admin #admin-content #access-user{background:#fff;border:1px solid #c7d5e7;min-height:46px;width:100%;border-radius:10px;font-weight:750;font-size:15px;color:#142e54;margin:0}
+#access-identity{font-size:12px;color:#52657f;font-weight:500;overflow-wrap:anywhere}
+.access-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.access-summary>div{position:relative;display:grid;gap:5px;border:1px solid #dfe7f1;background:#f8faff;border-radius:11px;padding:11px 10px;min-width:0;overflow:hidden}
+.access-summary>div span{font-size:12px;color:#506682;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.access-summary>div strong{font-variant-numeric:tabular-nums;font-size:27px;color:#194a99;letter-spacing:-.075em;line-height:1}
+.access-summary>div i{display:block;position:absolute;right:10px;bottom:13px;width:9px;height:9px;border-radius:50%;background:#2457a1;box-shadow:0 0 0 4px #d9e8ff}
+.access-summary>div.summary-blocked strong{color:#9a3b46}.access-summary>div.summary-blocked i{background:#a04450;box-shadow:0 0 0 4px #f9e7e9}
+.access-summary>div.summary-inherited strong{color:#52657f}.access-summary>div.summary-inherited i{background:#8297ac;box-shadow:0 0 0 4px #e8eef4}
+.access-table{min-width:0;border:1px solid #dbe4ef;border-radius:13px;background:#fff;overflow:hidden}
+.access-table-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,246px);gap:14px;padding:9px 14px;background:#f1f5fa;color:#405d7a;font-weight:750;font-size:12px;line-height:1.3;border-bottom:1px solid #e1e8f0}
+.access-policy-grid{display:grid;grid-template-columns:minmax(0,1fr)}
+.access-policy-card{
+ min-width:0;display:grid;grid-template-columns:34px minmax(0,1fr) minmax(0,246px);
+ align-items:center;gap:10px 12px;padding:8px 14px 8px 12px;background:#fff;min-height:60px
+}
+.access-policy-card+.access-policy-card{border-top:1px solid #e7edf5}
+.access-policy-card img{width:34px;height:34px;object-fit:contain;background:#eef4fa;border-radius:10px;padding:4px}
+.bci-admin #admin-content .access-policy-card label{font-weight:750;font-size:14px;line-height:1.25;color:#192e4e;min-width:0;overflow-wrap:anywhere}
+.bci-admin #admin-content .access-policy-card select{
+ grid-column:3;min-width:0;width:100%;min-height:44px;border:0;
+ background:#f0f4f8;border-radius:9px;font-size:13px;font-weight:650;color:#3b506b;padding:7px 8px 7px 12px
+}
+.bci-admin #admin-content .access-policy-card[data-mode=blocked] select{background:#faeaed;color:#923844}
+.bci-admin #admin-content .access-policy-card[data-mode=assigned] select{background:#e8f0ff;color:#214b83}
+.bci-admin #admin-content .access-policy-card label,.bci-admin #admin-content .access-policy-card select{margin:0;align-self:center}
+.bci-admin #admin-content .access-policy-card select:focus-visible{outline:2px solid #2457a1;outline-offset:1px}
+.bci-admin #admin-content .access-notice{padding:9px 11px;margin:0;background:#f3f6fa;border-radius:8px;color:#485d76;font-size:12px;line-height:1.45}
+.access-save{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bci-admin #admin-content .access-save button{min-height:45px;margin:0;width:auto;padding:10px 18px}
+.bci-admin #admin-content .access-save button:first-child{background:#194a99;min-width:176px;box-shadow:0 4px 12px #194a991c;border-radius:10px}
+.bci-admin #admin-content .access-save button:first-child:hover{background:#163e80}
+.bci-admin #admin-content .access-save button.secondary{background:#edf3fa;color:#31547c;border-radius:10px}
+#access-feedback:empty{display:none}#access-feedback{color:#2457a1;font-weight:650}
+@media(max-width:620px){
+ .bci-admin #admin-content .access-center{border-radius:16px}
+ .access-heading{padding:17px 14px;gap:8px}
+ .bci-admin #admin-content .access-center h2{font-size:23px;line-height:1.15}
+ .bci-admin #admin-content .access-heading p{font-size:12px}
+ .access-shield{width:44px;height:44px;flex-basis:44px;border-radius:13px}.access-shield svg{width:28px;height:28px}
+ .access-brand img{width:21px;height:21px}
+ .bci-admin #admin-content #access-form{padding:13px 11px 12px;gap:11px}
+ .access-summary{gap:5px}
+ .access-summary>div{padding:9px 7px;gap:4px;border-radius:9px}
+ .access-summary>div span{font-size:10px}
+ .access-summary>div strong{font-size:23px}
+ .access-summary>div i{width:6px;height:6px;right:9px;bottom:12px;box-shadow:none!important}
+ .access-table-head{grid-template-columns:minmax(0,1fr) minmax(115px,43%);padding:8px 8px;gap:6px;font-size:11px}
+ .access-policy-card{grid-template-columns:27px minmax(0,1fr) minmax(115px,43%);padding:6px 7px;gap:6px;min-height:56px}
+ .access-policy-card img{width:27px;height:27px;border-radius:8px;padding:3px}
+ .bci-admin #admin-content .access-policy-card label{font-size:12px}
+ .bci-admin #admin-content .access-policy-card select{font-size:12px;padding:6px 5px}
+ .bci-admin #admin-content .access-save button:first-child{flex:1;min-width:120px}
+ .bci-admin #admin-content .access-save button.secondary{min-width:76px}
+}
+@media(max-width:350px){
+ .access-policy-card{grid-template-columns:23px minmax(0,1fr) minmax(106px,43%);gap:5px;padding-right:5px}
+ .access-table-head{grid-template-columns:minmax(0,1fr) minmax(106px,43%);gap:5px;padding-right:6px}
+ .access-policy-card img{width:23px;height:23px}
+ .bci-admin #admin-content .access-policy-card label{font-size:11px}
+ .bci-admin #admin-content .access-policy-card select{font-size:11px}
+}

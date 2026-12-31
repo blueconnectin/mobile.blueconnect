@@ -1,0 +1,9 @@
+# Login satu pintu
+The public launcher at `/` prioritizes Akun BCI (`/account.html`). Existing direct routes remain available without a central account: Follow-up, Invoice Pemohon (its own authentication), Administrasi public forms, Starlite, and the transitional disclosure for old app login. The signed-in workspace uses the existing verified account access response, and the existing native app session/link handlers for Project, Finance, HR, Gudang, Payment and Administrasi. Management and user administration retain their original entitlement checks.
+ 
+An available integration tile does not confer a native application role. The native backend continues to validate the active account, existing one-time link/mapping, and native role. The current central flag does not establish per-user entitlement for all integrated services; no role grants, mapping changes, bulk account creation or access revocation are introduced by this layout. Login remains email/password based, and central logout attempts to close linked sessions without closing separately created native sessions. Public/applicant traffic does not flow through central SSO.
+
+## Acceptance
+- Verify signed-out home, primary sign-in, and public links at 320–1440px; old logins remain reachable.
+- Verify a user with management-only access sees no integration tiles. Test all six integrations with synthetic native accounts, first-time pairing, repeated launch without re-entering password, rejection/role constraints, and logout. Use the existing actual production principal only with their consent. Do not request credentials in chat.
+- Keep previous app URLs and native login backstops during rollout. Production account verification must be completed with authorized users; synthetic browser tests alone do not prove a real employee's existing mappings are correct.

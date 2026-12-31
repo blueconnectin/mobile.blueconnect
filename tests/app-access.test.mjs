@@ -1,0 +1,83 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import fs from 'node:fs';
+import {handle} from '../public/_worker.js';
+import {inheritedPolicies,APPLICATION_ROLES} from '../public/app-access.js';
+function setup(enabled=true){
+ const sql=new DatabaseSync(':memory:');
+ for(const file of ['0001_users.sql','0002_application_access.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+ function statement(query,args=[]){return {bind(...values){return statement(query,values)},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},run(){const r=sql.prepare(query).run(...args);return {meta:{changes:Number(r.changes)}}}}}
+ const db={prepare:statement,async batch(items){sql.exec('BEGIN');try{const result=items.map(item=>item.run());sql.exec('COMMIT');return result}catch(e){sql.exec('ROLLBACK');throw e}}};
+ for(const [uid,project] of [['admin',1],['staff',1],['other',0]])sql.prepare('INSERT INTO portal_users(uid,email,name,active,project_enabled,project_user_id,updated_at) VALUES(?,?,?,?,?,?,?)').run(uid,uid+'@test.example',uid,1,project,project?'id-'+uid:null,'now');
+ const env={PORTAL_DB:db,PORTAL_APP_ACCESS_ENABLED:enabled?'true':'false',PORTAL_ADMIN_UIDS:'["admin"]',MANAGEMENT_READERS_JSON:'{"staff":"staff@test.example"}'};
+ for(const app of Object.keys(APPLICATION_ROLES).filter(a=>a!=='management'))env[app.toUpperCase()+'_SSO_ENABLED']='true';
+ async function request(path,{uid='staff',body,origin='https://mobile.test',headers={}}={}){
+  return handle(new Request('https://mobile.test'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer synthetic',Origin:origin,'Content-Type':'application/json',...headers},...(body?{body:JSON.stringify(body)}:{})}),env,async()=>({sub:uid,email:uid+'@test.example',exp:9999999999}));
+ }
+ const write=(policies,revision=1,extra={})=>request('/api/admin/app-access',{uid:'admin',body:{uid:'staff',revision,policies,confirmed:true,...extra}});
+ return {request,write,sql,env};
+}
+test('inherited policy preserves memberships, all six exchanges, and management by default',async()=>{
+ const t=setup();
+ const account=await (await t.request('/api/account/access')).json();
+ for(const app of Object.keys(APPLICATION_ROLES).filter(a=>a!=='management')){assert.equal(account[app+'Sso'],true);const response=await t.request('/api/'+app+'/identity');assert.equal(response.status,200);assert.equal((await response.json()).requiredRole,undefined);}
+ assert.equal((await t.request('/api/management/access')).status,200);
+ t.sql.close();
+});
+test('explicit denial hides workspace tile and blocks proof, even with a policy-version header',async()=>{
+ const t=setup();const p={...inheritedPolicies(),hr:'DENY',payment:'DENY',management:'DENY',project:'DENY'};
+ assert.equal((await t.write(p)).status,200);
+ const account=await (await t.request('/api/account/access')).json();assert.equal(account.hrSso,false);assert.equal(account.paymentSso,false);assert.equal(account.project,false);assert.equal(account.management,false);assert.equal(account.financeSso,true);
+ for(const app of ['hr','payment','project'])assert.equal((await t.request('/api/'+app+'/identity',{headers:{'X-BCI-Policy-Version':'1'}})).status,403);
+ assert.equal((await t.request('/api/management/access')).status,403);
+ assert.equal((await t.request('/api/admin/users',{uid:'admin'})).status,200);
+ assert.equal(t.sql.prepare("SELECT count(*) AS n FROM portal_audit WHERE action='SET_APP_ACCESS'").get().n,1);t.sql.close();
+});
+test('explicit role is sent only to capable adapter; legacy adapters fail closed, no grants',async()=>{
+ const t=setup();const p={...inheritedPolicies(),hr:'EMPLOYEE',finance:'FINANCE',gudang:'GUDANG',payment:'FINANCE',administrasi:'STAF',project:'OPERATOR',management:'READER'};
+ assert.equal((await t.write(p)).status,200);
+ for(const app of Object.keys(APPLICATION_ROLES).filter(a=>a!=='management')){
+  assert.equal((await t.request('/api/'+app+'/identity')).status,403);
+  const response=await t.request('/api/'+app+'/identity',{headers:{'X-BCI-Policy-Version':'1'}});
+  assert.equal(response.status,200);assert.equal((await response.json()).requiredRole,p[app]);
+ }
+ assert.equal((await t.request('/api/project/identity',{uid:'other',headers:{'X-BCI-Policy-Version':'1'}})).status,403);
+ const other=await t.request('/api/management/access',{uid:'other'});assert.equal(other.status,403);
+ t.sql.close();
+});
+test('cross-origin, nonadmin, unknown roles, stale revisions and missing confirmation cannot write',async()=>{
+ const t=setup(),p=inheritedPolicies(),body={uid:'staff',revision:1,policies:p,confirmed:true};
+ assert.equal((await t.request('/api/admin/app-access',{uid:'staff',body})).status,403);
+ assert.equal((await t.request('/api/admin/app-access',{uid:'admin',body,origin:'https://evil.test'})).status,403);
+ assert.equal((await t.write({...p,hr:'SUPERVISOR'})).status,400);
+ assert.equal((await t.write({...p,finance:'ADMIN'})).status,409);
+ assert.equal((await t.write(p,1,{confirmed:false})).status,400);
+ assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_application_access').get().n,0);
+ assert.equal((await t.write({...p,hr:'DENY'})).status,200);
+ assert.equal((await t.write(p,1)).status,409);
+ assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_audit').get().n,1);
+ assert.equal((await t.write(p,2)).status,200);assert.equal((await t.request('/api/hr/identity')).status,200);
+ const admin=await (await t.request('/api/admin/users',{uid:'admin'})).json();assert.equal(admin.policyReady,true);assert.equal(admin.users.find(u=>u.uid==='staff').appPolicies.hr,'INHERIT');
+ t.sql.close();
+});
+test('flag off retains existing compatibility; flag on requires intact migration and valid data',async()=>{
+ const t=setup(false),p=inheritedPolicies();assert.equal((await t.write(p)).status,503);assert.equal((await t.request('/api/hr/identity')).status,200);
+ t.env.PORTAL_APP_ACCESS_ENABLED='true';t.sql.exec('DROP TABLE portal_application_access');
+ assert.equal((await t.request('/api/hr/identity')).status,503);assert.equal((await t.request('/api/account/access')).status,503);t.sql.close();
+});
+
+test('new memberships start denied, static established membership preserved, Project request still requires native mapping',async()=>{
+ const t=setup();
+ t.env.PORTAL_MEMBERS_JSON=JSON.stringify({legacy:{active:true,name:'Legacy',project:{enabled:true,userId:'legacy-id'}}});
+ const register=(uid,projectRequested=false)=>t.request('/api/admin/users',{uid:'admin',body:{uid,name:uid,email:uid+'@test.example',active:true,projectRequested}});
+ assert.equal((await register('new')).status,200);
+ const newAccess=await (await t.request('/api/account/access',{uid:'new'})).json();
+ for(const app of Object.keys(APPLICATION_ROLES).filter(a=>a!=='management'))assert.equal(newAccess[app+'Sso'],false);
+ assert.equal((await register('legacy')).status,200);assert.equal((await t.request('/api/hr/identity',{uid:'legacy'})).status,200);
+ assert.equal((await register('projectrequest',true)).status,200);
+ assert.equal((await t.request('/api/project/identity',{uid:'projectrequest'})).status,403);
+ const row=t.sql.prepare('SELECT policies FROM portal_application_access WHERE uid=?').get('projectrequest');
+ assert.equal(JSON.parse(row.policies).project,'INHERIT');
+ t.sql.close();
+});

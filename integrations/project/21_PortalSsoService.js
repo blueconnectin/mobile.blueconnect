@@ -13,7 +13,7 @@ function loginWithPortal(idToken) {
   var response;
   try {
     response = UrlFetchApp.fetch('https://mobile.blueconnect.id/api/project/identity', {
-      method: 'get', headers: { Authorization: 'Bearer ' + idToken },
+      method: 'get', headers: { Authorization: 'Bearer ' + idToken, 'X-BCI-Policy-Version': '1' },
       muteHttpExceptions: true, followRedirects: false, validateHttpsCertificates: true
     });
   } catch (error) { throw new Error('PORTAL_AUTH_UNAVAILABLE'); }
@@ -35,6 +35,7 @@ function loginWithPortal(idToken) {
   if (matches.length !== 1) throw new Error('PORTAL_USER_NOT_FOUND');
   var row = matches[0], role = String(row[cols[3]]).trim().toUpperCase();
   if (String(row[cols[4]]).trim().toUpperCase() !== 'AKTIF' || !isSupportedUserRole_(role)) throw new Error('PORTAL_USER_INACTIVE');
+  if (identity.requiredRole !== undefined && identity.requiredRole !== role) throw new Error('PORTAL_ACCESS_DENIED');
   // Role always comes from Project's USERS sheet, never from portal/browser input.
   var user = { userId: identity.userId, username: String(row[cols[1]]), nama: String(row[cols[2]]), role: role };
   var token = createSession_(user);
