@@ -1,0 +1,17 @@
+/* Keep every label, action and metric unchanged. Only large headings are lighter. */
+.bci-launcher .brand h1,
+.bci-launcher .door-intro h2,
+.bci-launcher .app-section h2,
+.bci-workspace .login-story h2,
+.bci-workspace .login-form-side h1,
+.bci-workspace .dashboard-hero .heading h1,
+.bci-workspace .dashboard-content h2,
+.bci-workspace .account-panel h1,
+.bci-workspace .account-panel h2,
+.bci-admin .workspace-top h1,
+.bci-admin #admin-content .access-center h2,
+.bci-admin #admin-content .selected-profile h2,
+.bci-admin #admin-content .dialog-heading h2,
+.bci-admin #admin-content .workspace-panel h2 {
+  font-weight: 600;
+}
