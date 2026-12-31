@@ -1,3 +1,4 @@
+import {shortcutEnabled,readShortcuts,defaultShortcuts} from './shortcut-access.js';
 import {profileIdentity} from './profile-provision.js';
 import {readAppPolicies,policyAllows,assertAppPolicy} from './app-access.js';
 import {MANAGEMENT_SOURCES,managementSummary} from './management-summary.js';
@@ -114,10 +115,14 @@ async function accountAccess(claims,env) {
   }
   try { checkManagementAccess(claims,env,dbMember); management=true; }
   catch(error) { if(error.status!==403&&error.status!==401) unavailable=true; }
-  const policies=await readAppPolicies(claims.sub,env);
+  const admin=Boolean(member&&isPortalAdmin(claims.sub,env));
+  const [policies,shortcuts]=await Promise.all([
+    readAppPolicies(claims.sub,env),
+    shortcutEnabled(env)?(member?readShortcuts(claims.sub,env,admin):defaultShortcuts(false)):null
+  ]);
   management=management&&policyAllows(policies,'management');
   const project=Boolean(member?.project)&&policyAllows(policies,'project');
-  return {uid:claims.sub,member:Boolean(member),management,admin:Boolean(member&&isPortalAdmin(claims.sub,env)),
+  return {uid:claims.sub,member:Boolean(member),management,admin,...(shortcuts?{shortcuts}:{}),
     project,projectSso:project&&env.PROJECT_SSO_ENABLED==='true',financeSso:Boolean(member&&env.FINANCE_SSO_ENABLED==='true'&&policyAllows(policies,'finance')),hrSso:Boolean(member&&env.HR_SSO_ENABLED==='true'&&policyAllows(policies,'hr')),gudangSso:Boolean(member&&env.GUDANG_SSO_ENABLED==='true'&&policyAllows(policies,'gudang')),paymentSso:Boolean(member&&env.PAYMENT_SSO_ENABLED==='true'&&policyAllows(policies,'payment')),administrasiSso:Boolean(member&&env.ADMINISTRASI_SSO_ENABLED==='true'&&policyAllows(policies,'administrasi')),unavailable};
 }
 function json(value, status = 200) {

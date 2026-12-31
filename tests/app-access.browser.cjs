@@ -5,7 +5,7 @@ const auth='const user={getIdToken:async()=> "synthetic-admin"};const state={cur
 const inherited=()=>Object.fromEntries(['project','finance','hr','gudang','payment','administrasi','management'].map(a=>[a,'INHERIT']));
 (async()=>{const browser=await chromium.launch({headless:true,...(process.env.BCI_CHROME?{executablePath:process.env.BCI_CHROME}:{})});try{
  for(const width of [320,360,390,768,1024,1440]){
-  const page=await browser.newPage({viewport:{width,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());let enabled=true,authorized=false,writes=0;
+  const page=await browser.newPage({viewport:{width,height:950}}),errors=[];page.on('pageerror',e=>errors.push(e.message));page.on('dialog',d=>d.accept());let enabled=true,authorized=false,writes=0,shortcutsReady=false;
   const staff={uid:'demo-staff',name:'Pegawai Contoh',email:'pegawai@example.test',active:true,revision:1,portalAdmin:false,appPolicies:{...inherited(),project:'OPERATOR',hr:'EMPLOYEE',finance:'DENY',payment:'DENY',administrasi:'DENY',management:'DENY'}};
   const admin={uid:'demo-admin',name:'Admin Contoh',email:'admin@example.test',active:true,revision:1,portalAdmin:true,appPolicies:inherited()};
   const inactive={uid:'demo-disabled',name:'Akun Nonaktif',email:'nonaktif@example.test',active:false,revision:1,portalAdmin:false,appPolicies:inherited()};
@@ -16,9 +16,9 @@ const inherited=()=>Object.fromEntries(['project','finance','hr','gudang','payme
    if(u.pathname.startsWith('/api/admin/')){
     if(!authorized)return route.fulfill({status:403,json:{error:'ADMIN_REQUIRED'}});
     if(route.request().method()==='POST'){
-     const b=route.request().postDataJSON();assert.equal(u.pathname,'/api/admin/app-access');assert.equal(b.uid,staff.uid);assert.equal(b.revision,staff.revision);assert.equal(b.confirmed,true);assert.equal(b.policies.gudang,'GUDANG');assert.deepEqual(b.provision,{hr:{nip:'BCI-2026-0001'},gudang:{nip:''}});writes++;staff.appPolicies=b.policies;staff.revision++;return route.fulfill({json:{success:true}});
+     const b=route.request().postDataJSON();assert.equal(u.pathname,'/api/admin/app-access');assert.equal(b.uid,staff.uid);assert.equal(b.revision,staff.revision);assert.equal(b.confirmed,true);assert.equal(b.policies.gudang,'GUDANG');if(shortcutsReady){assert.equal(b.policies.payment,'DENY');assert.deepEqual(b.shortcuts,{invoiceApplicant:true,followup:true,administrasiPublic:false,topology:false,partner:false,saleskit:false,starliteBilling:true});staff.shortcuts=b.shortcuts;}else assert.deepEqual(b.provision,{hr:{nip:'BCI-2026-0001'},gudang:{nip:''}});writes++;staff.appPolicies=b.policies;staff.revision++;return route.fulfill({json:{success:true}});
     }
-    return route.fulfill({json:u.pathname.endsWith('/users')?{users:[staff,admin,inactive],requests:[],policyReady:enabled,profileProvisionReady:enabled}:{events:[]}});
+    return route.fulfill({json:u.pathname.endsWith('/users')?{users:[staff,admin,inactive],requests:[],policyReady:enabled,profileProvisionReady:enabled,shortcutReady:shortcutsReady}:{events:[]}});
    }
    const f=path.join('public',u.pathname.slice(1));return fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)}):route.fulfill({status:404,body:''});
   });
@@ -49,6 +49,13 @@ const inherited=()=>Object.fromEntries(['project','finance','hr','gudang','payme
   assert.equal(writes,1);assert.equal(await page.locator('#policy-gudang').inputValue(),'GUDANG');
   if(width<950)await page.locator('#back-list').click();await page.locator('#user-search').fill('tidak-ada');assert.equal(await page.locator('#list-empty').isVisible(),true);await page.locator('#user-search').fill('');
   await page.locator('#add-user').click();assert.equal(await page.locator('#create-dialog').isVisible(),true);await page.locator('#user-password').fill('synthetic-password');await page.locator('#close-create').click();assert.equal(await page.locator('#user-password').inputValue(),'');assert.equal(writes,1);
+  shortcutsReady=true;await page.reload();await page.locator('.user-row-button[data-uid=demo-staff]').click();await page.locator('#shortcut-access').waitFor();assert.equal(await page.locator('#shortcut-grid select').count(),6);
+  assert.equal(await page.locator('#policy-payment option[value=PEMOHON]').count(),1);
+  await page.locator('#policy-payment').selectOption('PEMOHON');await page.locator('#shortcut-followup').selectOption('true');await page.locator('#shortcut-starliteBilling').selectOption('true');
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'shortcut admin overflow '+width);
+  for(const select of await page.locator('#shortcut-grid select').all()){const box=await select.boundingBox();assert(box&&box.height>=44);}
+  if(process.env.BCI_UI_DIR&&[390,768,1440].includes(width))await page.locator('#access-center').screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-shortcut-access.png'),animations:'disabled'});
+  await page.locator('#access-save').click();await page.waitForFunction(()=>document.getElementById('access-feedback').textContent.includes('Hak akses berhasil disimpan'));assert.equal(writes,2);assert.equal(await page.locator('#policy-payment').inputValue(),'PEMOHON');assert.equal(await page.locator('#shortcut-followup').inputValue(),'true');
   assert.deepEqual(errors,[]);await page.close();console.log('PASS per-user access '+width);
  }
 }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});

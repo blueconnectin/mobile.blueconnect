@@ -1,0 +1,46 @@
+.login-first #account{max-width:1060px;background:transparent;border:0;padding:0;margin:14px auto 0}
+.login-first .heading{margin:0 0 17px;align-items:center;padding:26px 28px;background:linear-gradient(125deg,#14376e,#215bae);border-radius:18px;color:white}
+.login-first .heading h1{color:white;font-size:34px;margin:7px 0 6px}
+.login-first .heading p{color:#d9e7ff}
+.login-first .heading #identity{margin:0;font-size:13px}
+.login-first .heading .eyebrow{letter-spacing:.1em;color:#c2d8ff}
+.login-first .heading button{border-color:#ffffff4d;background:#ffffff12;color:#fff}
+.login-first #access-status{font-size:13px;color:#415d81;margin:4px 0 18px}
+.login-first .workspace-section-title{font-size:19px;color:#193657;margin:24px 0 12px}
+.login-first .account-links a:not([hidden]){background:#fff;min-height:90px;border-radius:15px;border-color:#d5e2f1!important;box-shadow:0 4px 14px #194a9908;padding:14px;gap:13px}
+.login-first .workspace-service-group .account-links a:not([hidden]){min-height:74px}
+.login-first .account-links a:not([hidden]):hover{border-color:#8aafe1!important;background:#f3f8ff}
+.login-first .workspace-icon{background:#f1f5fb;border-radius:12px}
+.login-first footer{padding:14px}
+@media(max-width:700px){.login-first #account{margin:0 auto}.login-first .heading{padding:20px 16px;gap:6px}.login-first .heading h1{font-size:25px}.login-first .heading #identity{font-size:12px}.login-first .heading button{align-self:flex-start;white-space:nowrap;font-size:11px;padding:8px 9px}.login-first .account-links a:not([hidden]){min-height:117px;padding:11px;gap:7px}.login-first .workspace-service-group .account-links a:not([hidden]){min-height:94px}.login-first .workspace-section-title{font-size:17px;margin:18px 0 9px}.login-first #access-status{margin:3px 0 10px}}
+
+.login-first .login-story h2,.login-first .login-form-side h1,.login-first #account .heading h1,.login-first #account .workspace-section-title{font-weight:600!important;letter-spacing:-.025em}
+.login-first .login-form-side #login-message:empty{display:none}
+.login-first .login-form-side .login-intro{margin-bottom:20px}
+.login-first #account #access-status:empty{display:none}
+@media(max-width:700px){.login-first .login-brand .login-mark{display:none}.login-first .login-brand{padding:20px 22px}.login-first .login-story h2{line-height:1.25;font-size:23px}.login-first .login-form-side{padding:25px 22px 32px}.login-first .login-form-side h1{font-size:28px}}
+@media(max-width:700px){.login-first .account-links:has(a:not([hidden])):not(:has(a:not([hidden]) ~ a:not([hidden]))) a:not([hidden]){grid-column:1/-1;min-height:76px;flex-direction:row;align-items:center;gap:12px;padding:12px}}
+/* Login is centered in the usable viewport, with symmetric padding.
+   The layout can grow on compact screens or when the keyboard opens. */
+.login-first:has(#login:not([hidden])) .container{display:grid;place-items:center;flex:1;width:100%;padding:24px 16px;margin:0 auto}
+.login-first:has(#login:not([hidden])) .login-shell{width:min(100%,1010px);margin:0;align-self:center;justify-self:center}
+.login-first:has(#login:not([hidden])) .login-form-side{min-width:0}
+.login-first:has(#login:not([hidden])) .login-brand{min-width:0}
+.login-first .login-form-side #submit,.login-first .finance-pair-actions .primary{
+  background:#194a99;border:1px solid #194a99;border-radius:14px;box-shadow:0 4px 0 #102f65,0 7px 14px #12376d22;
+  transform:translateY(0);transition:transform 110ms ease,box-shadow 110ms ease,background-color 110ms ease;min-height:48px;
+}
+.login-first .login-form-side #submit:not(:disabled):active,.login-first .finance-pair-actions .primary:not(:disabled):active{
+  transform:translateY(3px);box-shadow:0 1px 0 #102f65,0 2px 5px #12376d16;background:#153d81
+}
+.login-first .login-form-side #submit:disabled{transform:none;box-shadow:0 1px 0 #102f65;opacity:.75}
+.login-first .account-links a:not([hidden]){transition:transform 110ms ease,background-color 110ms ease,border-color 110ms ease}
+.login-first .account-links a:not([hidden]):active{transform:translateY(2px);background:#eaf2fd;box-shadow:none}
+.login-first .account-links a:not([hidden]) .workspace-copy{padding-right:0}
+@media(hover:hover){.login-first .login-form-side #submit:not(:disabled):hover{background:#215baa}}
+@media(prefers-reduced-motion:reduce){.login-first .login-form-side #submit,.login-first .finance-pair-actions .primary,.login-first .account-links a:not([hidden]){transition:none!important;transform:none!important}}
+@media(max-width:700px){
+ .login-first:has(#login:not([hidden])) .login-shell{max-width:440px}
+ .login-first:has(#login:not([hidden])) .container{padding:20px 16px}
+ .login-first .login-brand .login-story h2{font-size:22px}
+}

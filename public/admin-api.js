@@ -1,3 +1,4 @@
+import {shortcutEnabled,storedShortcuts} from './shortcut-access.js';
 import {profileProvisionEnabled} from './profile-provision.js';
 import {accessPolicyEnabled,parsePolicies,inheritedPolicies,saveAppPolicies} from './app-access.js';
 import {readBoundedText} from './request-body.js';
@@ -44,16 +45,20 @@ export async function adminApi(request,env,claims){
   const requests=await db.prepare("SELECT r.* FROM account_requests r WHERE r.status='pending_review' AND NOT EXISTS(SELECT 1 FROM account_link_applied a WHERE a.request_id=r.id) ORDER BY r.created_at DESC LIMIT 200").all();
   const policyReady=accessPolicyEnabled(env);
   const userRows=users.results;
+  const shortcutReady=policyReady&&shortcutEnabled(env);
   if(policyReady){
    const policyRows=(await db.prepare('SELECT a.uid,a.policies FROM portal_application_access a JOIN (SELECT uid FROM portal_users ORDER BY name LIMIT 200) u ON u.uid=a.uid').all()).results;
    const byUid=new Map(policyRows.map(row=>[row.uid,row.policies]));
+   const shortcutRows=shortcutReady?(await db.prepare('SELECT a.uid,a.shortcuts FROM portal_shortcut_access a JOIN (SELECT uid FROM portal_users ORDER BY name LIMIT 200) u ON u.uid=a.uid').all()).results:[];
+   const shortcutByUid=new Map(shortcutRows.map(row=>[row.uid,row.shortcuts]));
    // Do not issue one database request per employee.
    for(const user of userRows){
     try{user.appPolicies=byUid.has(user.uid)?parsePolicies(JSON.parse(byUid.get(user.uid))):inheritedPolicies();}catch{throw err('ACCESS_POLICY_UNAVAILABLE',503);}
     user.portalAdmin=isPortalAdmin(user.uid,env);
+    if(shortcutReady)user.shortcuts=storedShortcuts(shortcutByUid.get(user.uid),user.portalAdmin);
    }
   }
-  return {users:userRows,requests:requests.results,policyReady,profileProvisionReady:profileProvisionEnabled(env)};
+  return {users:userRows,requests:requests.results,policyReady,shortcutReady,profileProvisionReady:profileProvisionEnabled(env)};
  }
  if(request.method==='GET'&&url.pathname==='/api/admin/audit')return {events:(await db.prepare('SELECT * FROM portal_audit ORDER BY created_at DESC LIMIT 100').all()).results};
  if(request.method!=='POST')throw err('METHOD_NOT_ALLOWED',405);
