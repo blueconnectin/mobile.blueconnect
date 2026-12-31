@@ -1,3 +1,4 @@
+import {profileProvisionEnabled} from './profile-provision.js';
 import {accessPolicyEnabled,parsePolicies,inheritedPolicies,saveAppPolicies} from './app-access.js';
 import {readBoundedText} from './request-body.js';
 import {setUserPassword,validatePassword} from './firebase-admin.js';
@@ -52,7 +53,7 @@ export async function adminApi(request,env,claims){
     user.portalAdmin=isPortalAdmin(user.uid,env);
    }
   }
-  return {users:userRows,requests:requests.results,policyReady};
+  return {users:userRows,requests:requests.results,policyReady,profileProvisionReady:profileProvisionEnabled(env)};
  }
  if(request.method==='GET'&&url.pathname==='/api/admin/audit')return {events:(await db.prepare('SELECT * FROM portal_audit ORDER BY created_at DESC LIMIT 100').all()).results};
  if(request.method!=='POST')throw err('METHOD_NOT_ALLOWED',405);

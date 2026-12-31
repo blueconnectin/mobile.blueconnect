@@ -16,9 +16,9 @@ const inherited=()=>Object.fromEntries(['project','finance','hr','gudang','payme
    if(u.pathname.startsWith('/api/admin/')){
     if(!authorized)return route.fulfill({status:403,json:{error:'ADMIN_REQUIRED'}});
     if(route.request().method()==='POST'){
-     const b=route.request().postDataJSON();assert.equal(u.pathname,'/api/admin/app-access');assert.equal(b.uid,staff.uid);assert.equal(b.revision,staff.revision);assert.equal(b.confirmed,true);assert.equal(b.policies.gudang,'GUDANG');writes++;staff.appPolicies=b.policies;staff.revision++;return route.fulfill({json:{success:true}});
+     const b=route.request().postDataJSON();assert.equal(u.pathname,'/api/admin/app-access');assert.equal(b.uid,staff.uid);assert.equal(b.revision,staff.revision);assert.equal(b.confirmed,true);assert.equal(b.policies.gudang,'GUDANG');assert.deepEqual(b.provision,{hr:{nip:'BCI-2026-0001'},gudang:{nip:''}});writes++;staff.appPolicies=b.policies;staff.revision++;return route.fulfill({json:{success:true}});
     }
-    return route.fulfill({json:u.pathname.endsWith('/users')?{users:[staff,admin,inactive],requests:[],policyReady:enabled}:{events:[]}});
+    return route.fulfill({json:u.pathname.endsWith('/users')?{users:[staff,admin,inactive],requests:[],policyReady:enabled,profileProvisionReady:enabled}:{events:[]}});
    }
    const f=path.join('public',u.pathname.slice(1));return fs.existsSync(f)&&fs.statSync(f).isFile()?route.fulfill({contentType:types[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)}):route.fulfill({status:404,body:''});
   });
@@ -39,12 +39,13 @@ const inherited=()=>Object.fromEntries(['project','finance','hr','gudang','payme
   if(width<950)await page.locator('#back-list').click();await page.locator('.user-row-button[data-uid=demo-disabled]').click();assert(await page.locator('#policy-hr').isDisabled());assert(await page.locator('#access-save').isDisabled());
   if(width<950)await page.locator('#back-list').click();await page.locator('.user-row-button[data-uid=demo-staff]').click();await page.locator('#policy-gudang').selectOption('GUDANG');await page.locator('#access-reset').click();assert.equal(await page.locator('#policy-gudang').inputValue(),'INHERIT');
   await page.locator('#policy-gudang').selectOption('GUDANG');
+  await page.locator('#provision-hr').check();await page.locator('#provision-nip-hr').fill('BCI-2026-0001');await page.locator('#provision-gudang').check();
   assert.equal(await page.locator('#count-assigned').innerText(),'3');assert.equal(await page.locator('#count-blocked').innerText(),'4');assert.equal(await page.locator('#count-inherit').innerText(),'0');
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1),false,'overflow '+width);
   for(const control of await page.locator('#access-form select:visible,#access-save,#access-reset').all()){const box=await control.boundingBox();assert(box&&box.height>=44&&box.width>=44);}
   for(const row of await page.locator('.access-policy-card').all()){const label=await row.locator('label').boundingBox(),select=await row.locator('select').boundingBox(),box=await row.boundingBox();assert(label&&select&&box);assert(label.x+label.width<=select.x+1,'role select beside label '+width);assert(Math.abs((label.y+label.height/2)-(select.y+select.height/2))<=2,'label and role centered '+width+' '+JSON.stringify({label,select,box}));assert(box.height<=78,'compact row '+width);}
   if(process.env.BCI_UI_DIR&&[390,768,1440].includes(width)){fs.mkdirSync(process.env.BCI_UI_DIR,{recursive:true});await page.locator('#access-center').screenshot({path:path.join(process.env.BCI_UI_DIR,width+'-access-center.png'),animations:'disabled'});}
-  await page.locator('#access-save').click();await page.waitForFunction(()=>document.getElementById('access-feedback').textContent.includes('berhasil disimpan'));
+  await page.locator('#access-save').click();await page.waitForFunction(()=>document.getElementById('access-feedback').textContent.includes('Izin pembuatan profil disiapkan'));
   assert.equal(writes,1);assert.equal(await page.locator('#policy-gudang').inputValue(),'GUDANG');
   if(width<950)await page.locator('#back-list').click();await page.locator('#user-search').fill('tidak-ada');assert.equal(await page.locator('#list-empty').isVisible(),true);await page.locator('#user-search').fill('');
   await page.locator('#add-user').click();assert.equal(await page.locator('#create-dialog').isVisible(),true);await page.locator('#user-password').fill('synthetic-password');await page.locator('#close-create').click();assert.equal(await page.locator('#user-password').inputValue(),'');assert.equal(writes,1);

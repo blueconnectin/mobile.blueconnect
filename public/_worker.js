@@ -1,3 +1,4 @@
+import {profileIdentity} from './profile-provision.js';
 import {readAppPolicies,policyAllows,assertAppPolicy} from './app-access.js';
 import {MANAGEMENT_SOURCES,managementSummary} from './management-summary.js';
 import {followupGateway} from './followup-gateway.js';
@@ -168,31 +169,36 @@ export async function handle(request, env, verifier = verifyToken) {
         if(env.FINANCE_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
         // This is only central membership proof, not Finance permission.
         // Finance still requires its native, explicit one-to-one link and role.
-        return json({audience:'blueconnect-finance',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...assertAppPolicy(await readAppPolicies(claims.sub,env),'finance',request)});
+        const policyProof=assertAppPolicy(await readAppPolicies(claims.sub,env),'finance',request);
+        return json({audience:'blueconnect-finance',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...policyProof,...await profileIdentity(env,claims,'finance',policyProof.requiredRole,request)});
       }
       if(url.pathname==='/api/hr/identity'){
         if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
         if(env.HR_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
         // This is only central membership proof, not HR permission.
         // HR still requires its native, explicit one-to-one link and role.
-        return json({audience:'blueconnect-hr',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...assertAppPolicy(await readAppPolicies(claims.sub,env),'hr',request)});
+        const policyProof=assertAppPolicy(await readAppPolicies(claims.sub,env),'hr',request);
+        return json({audience:'blueconnect-hr',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...policyProof,...await profileIdentity(env,claims,'hr',policyProof.requiredRole,request)});
       }
       if(url.pathname==='/api/gudang/identity'){
         if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
         if(env.GUDANG_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
         // This is only central membership proof, not Gudang permission.
         // Gudang still requires its native, explicit one-to-one link and role.
-        return json({audience:'blueconnect-gudang',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...assertAppPolicy(await readAppPolicies(claims.sub,env),'gudang',request)});
+        const policyProof=assertAppPolicy(await readAppPolicies(claims.sub,env),'gudang',request);
+        return json({audience:'blueconnect-gudang',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...policyProof,...await profileIdentity(env,claims,'gudang',policyProof.requiredRole,request)});
       }
       if(url.pathname==='/api/payment/identity'){
         if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
         if(env.PAYMENT_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
-        return json({audience:'blueconnect-payment',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...assertAppPolicy(await readAppPolicies(claims.sub,env),'payment',request)});
+        const policyProof=assertAppPolicy(await readAppPolicies(claims.sub,env),'payment',request);
+        return json({audience:'blueconnect-payment',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...policyProof,...await profileIdentity(env,claims,'payment',policyProof.requiredRole,request)});
       }
       if(url.pathname==='/api/administrasi/identity'){
         if(url.search||request.headers.get('Sec-Fetch-Site')==='cross-site'||(request.headers.get('Origin')&&request.headers.get('Origin')!==url.origin))return json({error:'INVALID_REQUEST'},403);
         if(env.ADMINISTRASI_SSO_ENABLED!=='true')return json({error:'SSO_DISABLED'},503);
-        return json({audience:'blueconnect-administrasi',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...assertAppPolicy(await readAppPolicies(claims.sub,env),'administrasi',request)});
+        const policyProof=assertAppPolicy(await readAppPolicies(claims.sub,env),'administrasi',request);
+        return json({audience:'blueconnect-administrasi',uid:claims.sub,portalAdmin:isPortalAdmin(claims.sub,env),expiresAt:claims.exp,...policyProof,...await profileIdentity(env,claims,'administrasi',policyProof.requiredRole,request)});
       }
       if (url.pathname === '/api/project/identity') {
         if (env.PROJECT_SSO_ENABLED !== 'true') return json({ error: 'SSO_DISABLED' }, 503);
