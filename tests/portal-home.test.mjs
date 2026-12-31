@@ -9,7 +9,8 @@ test('portal retains all seven active internal applications including current Pr
 });
 test('external Starlite tools retain links and safe tab behavior',()=>{
  for(const hostname of ['ai-network-monitoring.starliteindonesia.com','partner.starliteindonesia.com','sales.starliteindonesia.com'])assert(html.includes('https://'+hostname),hostname);
- assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g)||[]).length,3);
+ assert(html.includes('href="https://starliteindonesia.com/payment-billing/confirmation-payment"'));
+ assert.equal((html.match(/target="_blank" rel="noopener noreferrer"/g)||[]).length,4);
 });
 test('all portal artwork references exist, native manifest remains',()=>{
  for(const match of html.matchAll(/src="(\/icons\/[^"]+)"/g))assert(fs.existsSync(new URL('../public'+match[1],import.meta.url)),match[1]);

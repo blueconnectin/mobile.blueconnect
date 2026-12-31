@@ -70,3 +70,7 @@ body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 0% 
 .central-account:hover{background:#ffffff20}.central-account:focus-visible{outline:2px solid white;outline-offset:3px}
 .portal-project-feedback{margin:10px 0 0;color:#304b76;font-size:13px;line-height:1.5}
 .portal-project-feedback a{color:#194a99;font-weight:650}
+
+/* Four Starlite services: balanced tiles without an orphan row. */
+.bci-launcher .external-section .apps{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:900px){.bci-launcher .external-section .apps{grid-template-columns:repeat(4,minmax(0,1fr))}.bci-launcher .external-section .app{flex-direction:column;justify-content:center;text-align:center;position:relative}.bci-launcher .external-section .app::after{position:absolute;top:10px;right:10px}}
