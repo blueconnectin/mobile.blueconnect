@@ -1,3 +1,4 @@
+import {parseProvision,profileStatements} from './profile-provision.js';
 // Shared catalogue: values are native role names, never a grant of a native role.
 export const APPLICATION_ROLES=Object.freeze({
  project:Object.freeze(['ADMIN','UPLOADER','OPERATOR','SUPERVISOR','PLANNING','PROJEK']),
@@ -44,7 +45,7 @@ export function assertAppPolicy(policies,app,request){
 export async function saveAppPolicies(db,env,claims,input,at){
  if(!accessPolicyEnabled(env))throw error('ACCESS_POLICY_UNAVAILABLE',503);
  if(typeof input.uid!=='string'||!input.uid||input.uid.length>128||!Number.isInteger(input.revision)||input.confirmed!==true)throw error('INVALID_APP_POLICY');
- const next=parsePolicies(input.policies);
+ const next=parsePolicies(input.policies);const provision=parseProvision(input.provision,next,env);
  const row=await db.prepare('SELECT uid,active,revision FROM portal_users WHERE uid=?').bind(input.uid).first();
  if(!row)throw error('USER_NOT_FOUND',404);
  if(row.active!==1)throw error('TARGET_USER_INACTIVE',409);
@@ -60,11 +61,13 @@ export async function saveAppPolicies(db,env,claims,input,at){
  const serialized=JSON.stringify(next);
  // Every write and audit is conditional on the same user revision. All three
  // statements run in a D1 transaction; concurrent admin edits cannot overwrite.
+ const profileWrites=await profileStatements(db,env,claims,row,next,provision,changeId,at);
  const result=await db.batch([
   db.prepare('INSERT INTO portal_application_access(uid,policies,change_id,updated_at) SELECT uid,?,?,? FROM portal_users WHERE uid=? AND revision=? AND active=1 ON CONFLICT(uid) DO UPDATE SET policies=excluded.policies,change_id=excluded.change_id,updated_at=excluded.updated_at').bind(serialized,changeId,at,input.uid,input.revision),
   db.prepare("INSERT INTO portal_audit(id,actor_uid,action,target_uid,detail,created_at) SELECT ?,?,'SET_APP_ACCESS',?,?,? WHERE EXISTS(SELECT 1 FROM portal_application_access WHERE uid=? AND change_id=?)").bind(crypto.randomUUID(),claims.sub,input.uid,JSON.stringify({before:old,after:next}),at,input.uid,changeId),
+  ...profileWrites,
   db.prepare('UPDATE portal_users SET revision=revision+1,updated_at=? WHERE uid=? AND revision=? AND EXISTS(SELECT 1 FROM portal_application_access WHERE uid=? AND change_id=?)').bind(at,input.uid,input.revision,input.uid,changeId)
  ]);
- if(!result[0].meta.changes||!result[2].meta.changes)throw error('CONFLICT_REFRESH_REQUIRED',409);
+ if(!result[0].meta.changes||!result[result.length-1].meta.changes)throw error('CONFLICT_REFRESH_REQUIRED',409);
  return {success:true};
 }

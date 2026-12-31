@@ -6,7 +6,7 @@ import {handle} from '../public/_worker.js';
 import {inheritedPolicies,APPLICATION_ROLES} from '../public/app-access.js';
 function setup(enabled=true){
  const sql=new DatabaseSync(':memory:');
- for(const file of ['0001_users.sql','0002_application_access.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
+ for(const file of ['0001_users.sql','0002_application_access.sql','0003_profile_provision.sql'])sql.exec(fs.readFileSync(new URL('../migrations/'+file,import.meta.url),'utf8'));
  function statement(query,args=[]){return {bind(...values){return statement(query,values)},async first(){return sql.prepare(query).get(...args)||null},async all(){return {results:sql.prepare(query).all(...args)}},run(){const r=sql.prepare(query).run(...args);return {meta:{changes:Number(r.changes)}}}}}
  const db={prepare:statement,async batch(items){sql.exec('BEGIN');try{const result=items.map(item=>item.run());sql.exec('COMMIT');return result}catch(e){sql.exec('ROLLBACK');throw e}}};
  for(const [uid,project] of [['admin',1],['staff',1],['other',0]])sql.prepare('INSERT INTO portal_users(uid,email,name,active,project_enabled,project_user_id,updated_at) VALUES(?,?,?,?,?,?,?)').run(uid,uid+'@test.example',uid,1,project,project?'id-'+uid:null,'now');
@@ -79,5 +79,43 @@ test('new memberships start denied, static established membership preserved, Pro
  assert.equal((await t.request('/api/project/identity',{uid:'projectrequest'})).status,403);
  const row=t.sql.prepare('SELECT policies FROM portal_application_access WHERE uid=?').get('projectrequest');
  assert.equal(JSON.parse(row.policies).project,'INHERIT');
+ t.sql.close();
+});
+
+test('new-profile creation only explicit opt-in with matching identity, current revision, role, and capable adapter',async()=>{
+ const t=setup();const p={...inheritedPolicies(),finance:'FINANCE',gudang:'GUDANG',hr:'EMPLOYEE'};
+ const grant={finance:{nip:''},gudang:{nip:''},hr:{nip:'BCI-2026-0001'}};
+ const headers={'X-BCI-Policy-Version':'1','X-BCI-Profile-Version':'1'};
+ assert.equal((await t.write(p,1,{provision:grant})).status,503);
+ t.env.PORTAL_PROFILE_PROVISION_ENABLED='true';
+ assert.equal((await t.write(p,1,{provision:{hr:{nip:''}}})).status,400);
+ assert.equal((await t.write(p,1,{provision:{management:{}}})).status,400);
+ assert.equal((await t.write(p,1,{provision:grant})).status,200);
+ const identity=async(app,h=headers)=>await (await t.request('/api/'+app+'/identity',{headers:h})).json();
+ const first=(await identity('finance')).profileProvision;
+ assert.equal(first.email,'staff@test.example');assert.equal(first.role,'FINANCE');
+ assert.equal((await identity('hr')).profileProvision.nip,'BCI-2026-0001');
+ assert.equal((await identity('finance',{'X-BCI-Policy-Version':'1'})).profileProvision,undefined);
+ assert.equal((await identity('payment')).profileProvision,undefined);
+ assert.equal(t.sql.prepare("SELECT count(*) AS n FROM portal_audit WHERE action='PREPARE_APP_PROFILE'").get().n,3);
+ assert.equal((await t.write(p,2,{provision:grant})).status,200);
+ assert.equal((await identity('finance')).profileProvision.grantId,first.grantId);
+ assert.equal((await t.write(p,3)).status,200);
+ assert.equal((await identity('finance')).profileProvision,undefined);
+ assert.equal((await t.write(p,4,{provision:grant})).status,200);
+ assert.equal((await identity('finance')).profileProvision.grantId,first.grantId);
+ t.sql.prepare('UPDATE portal_users SET email=? WHERE uid=?').run('changed@example.test','staff');
+ assert.equal((await identity('finance')).profileProvision,undefined);
+ t.sql.close();
+});
+test('profile intent does not assign admins or reuse existing email, no writes on stale or invalid policy',async()=>{
+ const t=setup();t.env.PORTAL_PROFILE_PROVISION_ENABLED='true';
+ const p={...inheritedPolicies(),finance:'FINANCE'};
+ assert.equal((await t.write(p,4,{provision:{finance:{}}})).status,409);
+ assert.equal((await t.write({...p,finance:'ADMIN'},1,{provision:{finance:{}}})).status,400);
+ t.sql.prepare("UPDATE portal_users SET email='staff@test.example' WHERE uid='other'").run();
+ assert.equal((await t.write(p,1,{provision:{finance:{}}})).status,409);
+ assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_profile_intents').get().n,0);
+ assert.equal(t.sql.prepare('SELECT count(*) AS n FROM portal_application_access').get().n,0);
  t.sql.close();
 });

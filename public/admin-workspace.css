@@ -37,3 +37,19 @@
 /* Keep touch targets accessible. */
 .directory-filters button{min-height:44px}.workspace-top .workspace-back{min-height:44px}.bci-admin #admin-content .workspace-dialog #create-feedback{font-size:12px}.bci-admin #admin-content #list-empty{color:#556e8c;font-size:13px;padding:12px 5px}.bci-admin #admin-content .workspace-panel form input,.bci-admin #admin-content .workspace-panel form select{min-height:44px}.bci-admin #admin-content .workspace-panel form input[type=checkbox]{min-height:0}
 .bci-admin #admin-content .project-connection-info{flex-basis:100%;font-size:12px;line-height:1.4;color:#526a85;margin:-2px 0 2px;overflow-wrap:anywhere}
+
+.bci-admin .profile-provision{margin:16px 0;padding:15px;background:#edf4fc;border:1px solid #d3e2f4;border-radius:14px;color:#16375f}
+.bci-admin .profile-provision h3{margin:0 0 5px;font-size:15px;font-weight:650}
+.bci-admin .profile-provision p{font-size:12px;line-height:1.5;margin:0 0 10px;color:#526783}
+.bci-admin #profile-provision-list{display:grid;gap:8px}
+.bci-admin .profile-option{display:grid;gap:6px;background:#fff;border:1px solid #dbe6f4;padding:10px 12px;border-radius:10px}
+.bci-admin .profile-option label{display:flex;align-items:center;gap:9px;min-width:0;font-size:13px;font-weight:500;margin:0}
+.bci-admin .profile-option input[type=checkbox]{width:18px;height:18px;min-height:0;flex:0 0 18px;margin:0;accent-color:#1d58aa}
+.bci-admin .profile-option input[type=text]{width:100%;font-size:13px}
+.bci-admin .profile-option .profile-nip{display:grid;gap:4px}
+.bci-admin .profile-option .profile-nip[hidden]{display:none}
+.bci-admin #admin-content #access-center .profile-provision{padding:14px 12px;margin:16px 0}
+.bci-admin #admin-content #access-center .profile-provision>p{font-size:12px;margin:4px 0 12px}
+.bci-admin #admin-content #access-center .profile-option label{display:flex;align-items:center;gap:10px;min-height:44px}
+.bci-admin #admin-content #access-center .profile-option .profile-nip{display:grid;gap:4px;min-height:0}
+.bci-admin #admin-content #access-center .profile-option .profile-nip[hidden]{display:none!important}
