@@ -4,3 +4,87 @@
   X-Frame-Options: DENY
   Cache-Control: no-store
   Content-Security-Policy: default-src 'self'; img-src 'self' https://payment.blueconnect.id https://project.blueconnect.id; script-src 'self' https://www.gstatic.com; style-src 'self'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; frame-src https://blue-connect-mobile.firebaseapp.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+
+/icons/bci-mark-v5.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/hr-v2.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/finance-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/gudang-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/project-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/followup-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/invoice-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/administrasi-v2.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/management-v1.svg
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/customer-lookup-v1.webp
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/partner-native-v1.svg
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/sales-native-v1.png
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/icons/apps/starlite-payment-v1.svg
+  ! Cache-Control
+  Cache-Control: private, max-age=3600
+
+/portal.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/ui-foundation.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/one-door.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/portal-type.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/management.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/account.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/admin-access.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300
+
+/admin-workspace.css
+  ! Cache-Control
+  Cache-Control: private, max-age=300

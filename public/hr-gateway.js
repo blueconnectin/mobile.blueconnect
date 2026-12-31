@@ -27,10 +27,12 @@ export async function hrGateway(request,fetchUpstream=fetch){
  const path=url.pathname.slice(PREFIX.length);
  if(/%2f|%5c|%2e|\\/i.test(path)||path.startsWith('//'))return error('Alamat HR tidak valid.',400);
  const api=path==='/api/hr';
+ const staticTypes={'/app.js':/^(?:application|text)\/javascript\b/i,'/styles.css':/^text\/css\b/i,'/icons/hr-logo.webp':/^image\/webp\b/i};
+ const versionedAsset=Object.hasOwn(staticTypes,path)&&/^\?v=[a-f0-9]{16}$/.test(url.search);
  if(!api&&!STATIC.has(path))return error('Halaman HR tidak tersedia.',404);
  if(api?request.method!=='POST':!['GET','HEAD'].includes(request.method))return error('Metode tidak didukung.',405);
  const headers=new Headers();let body;
- const cookie=hrRequestCookie(request.headers.get('Cookie')||'');if(cookie)headers.set('Cookie',cookie);
+ const cookie=hrRequestCookie(request.headers.get('Cookie')||'');if(cookie&&!versionedAsset)headers.set('Cookie',cookie);
  if(api){
   if(request.headers.get('Origin')!==url.origin||request.headers.get('Sec-Fetch-Site')==='cross-site')return error('Asal permintaan ditolak.',403);
   if(!(request.headers.get('Content-Type')||'').toLowerCase().startsWith('application/json'))return error('Gunakan data JSON.',415);
@@ -47,6 +49,8 @@ export async function hrGateway(request,fetchUpstream=fetch){
  const output=new Headers({'Content-Type':type,'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':CSP,'X-Frame-Options':'DENY'});
  const cookies=typeof response.headers.getSetCookie==='function'?response.headers.getSetCookie():[response.headers.get('Set-Cookie')];
  for(const raw of cookies){const value=hrResponseCookie(raw);if(value)output.append('Set-Cookie',value);}
+ // Only explicitly fingerprinted, credential-free, successful presentation assets may be reused.
+ if(versionedAsset&&response.status===200&&staticTypes[path].test(type)&&!cookies.some(Boolean)&&/\bmax-age=300\b/.test(response.headers.get('Cache-Control')||'')&& !/\b(?:no-store|no-cache|private)\b/i.test(response.headers.get('Cache-Control')||''))output.set('Cache-Control','private, max-age=300, must-revalidate');
  let result=request.method==='HEAD'?null:response.body;
  if(request.method!=='HEAD'&&(type.includes('text/html')||path==='/app.js')){const text=await response.text();if((path==='/'||path==='/index.html')&&(!response.ok||!text.includes('id="hr-app"')))return unavailablePage();result=rewriteHR(text,path);}
  return new Response(result,{status:response.status,headers:output});
