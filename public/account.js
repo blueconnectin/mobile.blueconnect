@@ -2,7 +2,7 @@ import {auth,observe,login,reset,exit} from './central-auth.js';
 import {centralAccess,openProject,closeLinkedProject,openFinance,closeLinkedFinance,openHR,closeLinkedHR,openGudang,closeLinkedGudang,openPayment,closeLinkedPayment,openAdministrasi,closeLinkedAdministrasi} from './central-session.js?v=8';
 const $=id=>document.getElementById(id);
 let gen=0,access=null,busy=false;
-const shortcutCards=Object.freeze({'operasional-0':'followup','operasional-2':'administrasiPublic','starlite-0':'topology','starlite-1':'partner','starlite-2':'saleskit','starlite-3':'starliteBilling'});
+const shortcutCards=Object.freeze({'operasional-0':'followup','starlite-0':'topology','starlite-1':'partner','starlite-2':'saleskit','starlite-3':'starliteBilling'});
 function setShortcuts(value={}){
  for(const [id,key] of Object.entries(shortcutCards))$(id).hidden=value[key]!==true;
  for(const id of ['operasional','starlite'])$(id).hidden=!$(id).querySelector('.account-links a:not([hidden])');
@@ -28,7 +28,9 @@ async function verify(user){
  $('payment-link').hidden=!(result.paymentSso||result.shortcuts?.invoiceApplicant);
  $('invoice-note').textContent=result.paymentSso?'Kelola tagihan & pembayaran':'Pengajuan tagihan';
  if(result.paymentSso&&location.hash==='#payment')showPaymentPair();
- $('administrasi-link').hidden=!result.administrasiSso;if(result.administrasiSso&&location.hash==='#administrasi')showAdministrasiPair();
+ $('administrasi-link').hidden=!(result.administrasiSso||result.shortcuts?.administrasiPublic);
+ $('administrasi-note').textContent=result.administrasiSso?'Administrasi internal':'Layanan & pengajuan';
+ if(result.administrasiSso&&location.hash==='#administrasi')showAdministrasiPair();
  $('project-note').textContent=result.projectSso?'Dokumentasi proyek':'Login Project masih terpisah';
  setShortcuts(result.shortcuts);const hasWork=workCards();
  $('access-status').textContent=result.unavailable?'Akses belum dapat diperiksa. Coba kembali.':(hasWork||!$('operasional').hidden||!$('starlite').hidden)?'':'Belum ada aplikasi yang diizinkan. Hubungi administrator.';
@@ -101,7 +103,7 @@ async function launchAdministrasi(credentials=null){
  catch(e){if(gen===stamp){$('administrasi-feedback').textContent='';$('administrasi-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showAdministrasiPair();}else if(credentials){$('administrasi-pair-status').textContent=administrasiMessage(e.message);}else{$('administrasi-feedback').textContent=administrasiMessage(e.message);}}}
  finally{$('administrasi-password').value='';$('administrasi-pair-submit').disabled=false;busy=false;}
 }
-$('administrasi-link').addEventListener('click',e=>{if(access?.administrasiSso!==true){e.preventDefault();return;}e.preventDefault();launchAdministrasi();});
+$('administrasi-link').addEventListener('click',e=>{if(access?.administrasiSso!==true){if(access?.shortcuts?.administrasiPublic!==true)e.preventDefault();return;}e.preventDefault();launchAdministrasi();});
 $('administrasi-pair-form').addEventListener('submit',e=>{e.preventDefault();launchAdministrasi({email:$('administrasi-email').value.trim(),password:$('administrasi-password').value});});
 $('administrasi-pair-cancel').addEventListener('click',()=>{if(busy)return;$('administrasi-pair-form').reset();$('administrasi-pair').hidden=true;location.hash='';});
 $('logout').addEventListener('click',async()=>{if(busy)return;busy=true;$('logout').disabled=true;try{gen++;access=null;setShortcuts();$('account').hidden=true;$('session-loading').hidden=false;await Promise.allSettled([closeLinkedProject(auth.currentUser),closeLinkedFinance(),closeLinkedHR(),closeLinkedGudang(),closeLinkedPayment(),closeLinkedAdministrasi()]);await exit();}catch{ await verify(auth.currentUser);$('access-status').textContent='Tidak dapat keluar. Coba lagi.';}finally{busy=false;$('logout').disabled=false;}});

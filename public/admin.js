@@ -26,7 +26,7 @@ async function api(path,body){
 function node(tag,text){const el=document.createElement(tag);el.textContent=text;return el;}
 const appLabels={project:'Project',finance:'Finance',hr:'HR',gudang:'Gudang & Material',payment:'Invoice',administrasi:'Administrasi',management:'Dashboard Manajemen'};
 const appIcons={project:'project-v1.webp',finance:'finance-v1.webp',hr:'hr-v2.webp',gudang:'gudang-v1.webp',payment:'invoice-v1.webp',administrasi:'administrasi-v2.webp',management:'management-v1.svg'};
-const roleLabels={PEMOHON:'Pemohon',ADMIN:'Admin',HR:'HR',EMPLOYEE:'Pegawai',MANAGER:'Atasan',FINANCE:'Finance',GUDANG:'Gudang',STAF:'Staf',READER:'Pembaca',OPERATOR:'Operator',UPLOADER:'Uploader',SUPERVISOR:'Supervisor',PLANNING:'Planning',PROJEK:'Project'};
+const roleLabels={PEMOHON:'Pemohon',PUBLIK:'Publik',ADMIN:'Admin',HR:'HR',EMPLOYEE:'Pegawai',MANAGER:'Atasan',FINANCE:'Finance',GUDANG:'Gudang',STAF:'Staf',READER:'Pembaca',OPERATOR:'Operator',UPLOADER:'Uploader',SUPERVISOR:'Supervisor',PLANNING:'Planning',PROJEK:'Project'};
 function updatePolicyCounts(){
  const counts={assigned:0,blocked:0,inherit:0};
  for(const app of Object.keys(APPLICATION_ROLES)){
@@ -59,25 +59,26 @@ function renderPolicyControls(){
  $('access-identity').textContent=user.email||'';
  const policy=user.appPolicies||inheritedPolicies();const shortcuts=user.shortcuts||defaultShortcuts(user.portalAdmin===true);
  const selectedPayment=shortcutReady&&policy.payment==='DENY'&&shortcuts.invoiceApplicant?'PEMOHON':policy.payment;
+ const selectedAdministration=shortcutReady&&policy.administrasi==='DENY'&&shortcuts.administrasiPublic?'PUBLIK':policy.administrasi;
  for(const [app,roles] of Object.entries(APPLICATION_ROLES)){
   const card=node('div','');card.className='access-policy-card';
   const icon=node('img','');icon.src='/icons/apps/'+appIcons[app];icon.alt='';icon.width=40;icon.height=40;
   const label=node('label',appLabels[app]);label.htmlFor='policy-'+app;
   const select=node('select','');select.id='policy-'+app;select.setAttribute('aria-label','Akses '+app);
-  const choices=[['INHERIT','Ikuti izin lama'],['DENY','Blokir BCI'],...(app==='payment'&&shortcutReady?[['PEMOHON','Pemohon']]:[]),...roles.filter(r=>r!=='ADMIN'||app==='project'||user.portalAdmin===true).map(r=>[r,roleLabels[r]||r])];
+  const choices=[['INHERIT','Ikuti izin lama'],['DENY','Blokir BCI'],...(app==='payment'&&shortcutReady?[['PEMOHON','Pemohon']]:[]),...(app==='administrasi'&&shortcutReady?[['PUBLIK','Publik']]:[]),...roles.filter(r=>r!=='ADMIN'||app==='project'||user.portalAdmin===true).map(r=>[r,roleLabels[r]||r])];
   for(const [value,text] of choices){const option=node('option',text);option.value=value;select.append(option);}
-  const selected=app==='payment'?selectedPayment:policy[app];if(!choices.some(([value])=>value===selected)){const option=node('option','Peran lama tidak tersedia');option.value=selected;option.disabled=true;select.append(option);}
+  const selected=app==='payment'?selectedPayment:app==='administrasi'?selectedAdministration:policy[app];if(!choices.some(([value])=>value===selected)){const option=node('option','Peran lama tidak tersedia');option.value=selected;option.disabled=true;select.append(option);}
   select.value=selected;select.disabled=!user.active;const state=()=>{card.dataset.mode=select.value==='DENY'?'blocked':select.value==='INHERIT'?'inherit':'assigned';};select.addEventListener('change',()=>{state();updatePolicyCounts();renderProvisionOptions();});state();
   card.append(icon,label,select);grid.append(card);
  }
  renderShortcutControls(user,shortcuts);
  updatePolicyCounts();renderProvisionOptions(true);$('access-save').disabled=!user.active;$('access-feedback').textContent=user.active?'':'Akun pegawai sedang nonaktif.';
 }
-const shortcutLabels={followup:'Follow-up',administrasiPublic:'Administrasi Publik',topology:'Cek Topology AI',partner:'Dashboard Mitra',saleskit:'Saleskit',starliteBilling:'Starlite Payment Billing'};
-const shortcutIcons={followup:'followup-v1.webp',administrasiPublic:'administrasi-v2.webp',topology:'customer-lookup-v1.webp',partner:'partner-native-v1.svg',saleskit:'sales-native-v1.png',starliteBilling:'starlite-payment-v1.svg'};
+const shortcutLabels={followup:'Follow-up',topology:'Cek Topology AI',partner:'Dashboard Mitra',saleskit:'Saleskit',starliteBilling:'Starlite Payment Billing'};
+const shortcutIcons={followup:'followup-v1.webp',topology:'customer-lookup-v1.webp',partner:'partner-native-v1.svg',saleskit:'sales-native-v1.png',starliteBilling:'starlite-payment-v1.svg'};
 function renderShortcutControls(user,values){
  const wrap=$('shortcut-access'),grid=$('shortcut-grid');grid.replaceChildren();wrap.hidden=!shortcutReady;if(!shortcutReady)return;
- for(const key of SHORTCUTS.filter(k=>k!=='invoiceApplicant')){
+ for(const key of SHORTCUTS.filter(k=>!['invoiceApplicant','administrasiPublic'].includes(k))){
   const card=node('div','');card.className='access-policy-card';card.dataset.mode=values[key]?'assigned':'blocked';
   const icon=node('img','');icon.src='/icons/apps/'+shortcutIcons[key];icon.alt='';icon.width=40;icon.height=40;
   const label=node('label',shortcutLabels[key]);label.htmlFor='shortcut-'+key;
@@ -87,8 +88,18 @@ function renderShortcutControls(user,values){
   card.append(icon,label,select);grid.append(card);
  }
 }
-function currentShortcuts(){return Object.fromEntries(SHORTCUTS.map(key=>[key,key==='invoiceApplicant'?$('policy-payment').value==='PEMOHON':$('shortcut-'+key).value==='true']));}
-function nativePoliciesFromControls(){return Object.fromEntries(Object.keys(APPLICATION_ROLES).map(app=>[app,$('policy-'+app).value==='PEMOHON'?'DENY':$('policy-'+app).value]));}
+function currentShortcuts(){
+ const user=policyUsers.find(u=>u.uid===$('access-user').value);
+ const prior=user?.shortcuts||defaultShortcuts(user?.portalAdmin===true);
+ const priorNative=user?.appPolicies||inheritedPolicies();
+ const administrationValue=$('policy-administrasi').value;
+ const priorAdministration=priorNative.administrasi==='DENY'&&prior.administrasiPublic?'PUBLIK':priorNative.administrasi;
+ // Legacy accounts could have both native and public visibility. Keep that
+ // stored visibility intact unless the administrator changes the unified choice.
+ const administrationPublic=administrationValue===priorAdministration?prior.administrasiPublic===true:administrationValue==='PUBLIK';
+ return Object.fromEntries(SHORTCUTS.map(key=>[key,key==='invoiceApplicant'?$('policy-payment').value==='PEMOHON':key==='administrasiPublic'?administrationPublic:$('shortcut-'+key).value==='true']));
+}
+function nativePoliciesFromControls(){return Object.fromEntries(Object.keys(APPLICATION_ROLES).map(app=>[app,['PEMOHON','PUBLIK'].includes($('policy-'+app).value)?'DENY':$('policy-'+app).value]));}
 function loadPolicyUsers(data){
  const previous=$('access-user').value;policyUsers=data.users||[];policyReady=data.policyReady===true;profileReady=data.profileProvisionReady===true;shortcutReady=data.shortcutReady===true;
  $('access-center').hidden=false;$('policy-unavailable').hidden=policyReady;$('access-form').hidden=!policyReady||policyUsers.length===0;
@@ -179,7 +190,7 @@ async function load(){
  for(const item of log.events){
   const target=data.users.find(u=>u.uid===item.target_uid);
   if(item.action==='SET_APP_ACCESS'){
-   let changes=[];try{const detail=JSON.parse(item.detail);changes=Object.keys(APPLICATION_ROLES).filter(a=>detail.before[a]!==detail.after[a]).map(a=>appLabels[a]+': '+(roleLabels[detail.after[a]]||({INHERIT:'Ikuti izin aplikasi',DENY:'Diblokir'}[detail.after[a]])||'Diperbarui'));if(detail.shortcutsBefore&&detail.shortcutsAfter)changes.push(...SHORTCUTS.filter(k=>detail.shortcutsBefore[k]!==detail.shortcutsAfter[k]).map(k=>(shortcutLabels[k]||'Invoice Pemohon')+': '+(detail.shortcutsAfter[k]?'Tampilkan':'Sembunyikan')));}catch{}
+   let changes=[];try{const detail=JSON.parse(item.detail);changes=Object.keys(APPLICATION_ROLES).filter(a=>detail.before[a]!==detail.after[a]).map(a=>appLabels[a]+': '+(roleLabels[detail.after[a]]||({INHERIT:'Ikuti izin aplikasi',DENY:'Diblokir'}[detail.after[a]])||'Diperbarui'));if(detail.shortcutsBefore&&detail.shortcutsAfter)changes.push(...SHORTCUTS.filter(k=>detail.shortcutsBefore[k]!==detail.shortcutsAfter[k]).map(k=>(shortcutLabels[k]||(k==='administrasiPublic'?'Administrasi Publik':'Invoice Pemohon'))+': '+(detail.shortcutsAfter[k]?'Tampilkan':'Sembunyikan')));}catch{}
    $('audit').append(node('p',item.created_at+' · Hak akses '+(target?.name||'pegawai')+(changes.length?' · '+changes.join('; '):'')));
   }else if(item.action==='PREPARE_APP_PROFILE'){
    let app='',role='';try{const detail=JSON.parse(item.detail);app=appLabels[detail.app]||'';role=roleLabels[detail.role]||'';}catch{}
