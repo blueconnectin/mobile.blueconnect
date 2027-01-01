@@ -162,3 +162,19 @@ test('shortcut access fails closed for inactive, management-only, malformed and 
  assert.equal((await t.request('/api/account/access')).status,200);
  t.sql.close();
 });
+
+test('one Administrasi card can use public visibility with native access denied; legacy dual permissions remain compatible',async()=>{
+ const t=setup();t.env.PORTAL_SHORTCUT_ACCESS_ENABLED='true';
+ const publicPolicy={...inheritedPolicies(),administrasi:'DENY'};
+ const shortcuts={...defaultShortcuts(),administrasiPublic:true};
+ assert.equal((await t.write(publicPolicy,1,{shortcuts})).status,200);
+ let acct=await (await t.request('/api/account/access')).json();assert.equal(acct.shortcuts.administrasiPublic,true);assert.equal(acct.administrasiSso,false);
+ assert.equal((await t.request('/api/administrasi/identity',{headers:{'X-BCI-Policy-Version':'1'}})).status,403);
+ assert.equal((await t.write({...publicPolicy,administrasi:'PUBLIK'},2,{shortcuts})).status,400,'public is never a native role');
+ assert.equal((await t.write({...publicPolicy,administrasi:'STAF'},2,{shortcuts})).status,200,'legacy dual authorization remains readable');
+ acct=await (await t.request('/api/account/access')).json();assert.equal(acct.shortcuts.administrasiPublic,true);assert.equal(acct.administrasiSso,true);
+ const native=await t.request('/api/administrasi/identity',{headers:{'X-BCI-Policy-Version':'1'}});assert.equal(native.status,200);assert.equal((await native.json()).requiredRole,'STAF');
+ assert.equal((await t.write(publicPolicy,3,{shortcuts:defaultShortcuts()})).status,200);
+ acct=await (await t.request('/api/account/access')).json();assert.equal(acct.shortcuts.administrasiPublic,false);assert.equal(acct.administrasiSso,false);
+ t.sql.close();
+});
