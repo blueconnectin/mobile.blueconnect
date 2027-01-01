@@ -22,7 +22,7 @@ test('login is the first view at both root and existing account path; there are 
  assert.equal(html,fs.readFileSync(new URL('../public/account.html',import.meta.url),'utf8'));
  assert.match(html,/<section class="login-shell" id="login" hidden>/);
  assert.match(html,/<section id="account" hidden/);
- assert.match(html,/<section id="session-loading"/);
+ assert.doesNotMatch(html,/id="session-loading"|Memeriksa sesi|Memeriksa akses…/);
  for(const id of ['work-cards','operasional','starlite'])assert.match(html,new RegExp('id="'+id+'"[^>]*hidden'));
  assert.equal((html.match(/<strong>Invoice<\/strong>/g)||[]).length,1);
  assert.equal((html.match(/<strong>Administrasi<\/strong>/g)||[]).length,1);assert(!html.includes('id="operasional-2"'));
