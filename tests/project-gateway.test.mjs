@@ -31,6 +31,8 @@ test('Project opening status disappears but startup failure recovery remains',()
  assert.match(result,/id="initialBootFailure"/);assert.match(result,/id="initialBootFailureDetail"/);
  assert.match(result,/onclick="location.reload\(\)"/);
  assert.match(result,/id="loginView"/);assert.match(result,/mobile-project-startup/);
+ const silent=rewriteProjectText(html.replace(/<div class="initialLoaderStatus"[^>]*>[\s\S]*?<\/div>\s*<\/div>/,'<div class="initialLoaderStatus" hidden aria-hidden="true"><div></div></div>'),"html");
+ assert.match(silent,/id="initialBootFailure"/);assert.match(silent,/id="initialBootFailureDetail"/);
 });
 
 test('Project page permits OSM tile images through Mobile without broadening scripts or API connections', async () => {

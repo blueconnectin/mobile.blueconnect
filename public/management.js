@@ -81,10 +81,10 @@ async function refresh(initialAuthorizationUser=null){
  if(current===gen){renderPriorities(true);$('notice').hidden=disconnected===0;$('notice').textContent=disconnected?'Beberapa sumber belum tersedia. Buka aplikasi yang memerlukan login, lalu kembali.':'';$('last-update').textContent=time.format(new Date());$('refresh').disabled=false;loading=false;$('dashboard').removeAttribute('aria-busy');}
 }
 async function verify(user){
- gen++;loading=false;allowed=false;expandedSources.clear();build();$('dashboard').hidden=true;$('denied').hidden=true;$('login').hidden=!!user;$('logout').hidden=!user;$('access-loading').hidden=!user;$('dashboard').removeAttribute('aria-busy');
+ gen++;loading=false;allowed=false;expandedSources.clear();build();$('dashboard').hidden=true;$('denied').hidden=true;$('login').hidden=!!user;$('logout').hidden=!user;$('dashboard').removeAttribute('aria-busy');
  if(!user)return;const current=gen;
- try{await request('/api/management/access',user);}catch{if(current===gen){$('access-loading').hidden=true;$('denied').hidden=false;$('denied-message').textContent='Hak akses manajemen belum dapat diverifikasi. Hubungi pengelola akun atau coba lagi.';}return;}
- if(current!==gen||auth.currentUser!==user)return;$('access-loading').hidden=true;allowed=true;$('dashboard').hidden=false;$('period').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());refresh(user);
+ try{await request('/api/management/access',user);}catch{if(current===gen){$('denied').hidden=false;$('denied-message').textContent='Hak akses manajemen belum dapat diverifikasi. Hubungi pengelola akun atau coba lagi.';}return;}
+ if(current!==gen||auth.currentUser!==user)return;allowed=true;$('dashboard').hidden=false;$('period').textContent=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());refresh(user);
 }
 function loginMessage(text,kind=''){const el=$('login-message');el.textContent=text;el.className=kind;}
 function loginBusy(busy){$('submit').disabled=busy;$('reset-password').disabled=busy;$('login-form').setAttribute('aria-busy',String(busy));}
