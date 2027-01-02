@@ -23,7 +23,7 @@ async function verify(user){
  if(current!==gen||auth.currentUser!==user)return;
  $('account').removeAttribute('aria-busy');$('retry-access').disabled=false;access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
  $('finance-link').hidden=!result.financeSso;if(result.financeSso&&location.hash==='#finance')showPair();
- $('hr-link').hidden=!result.hrSso;if(result.hrSso&&location.hash==='#hr')showHRPair();
+ $('hr-link').hidden=!result.hrSso;const launchHRFromLink=result.hrSso&&location.hash==='#hr';
  $('gudang-link').hidden=!result.gudangSso;if(result.gudangSso&&location.hash==='#gudang')showGudangPair();
  $('payment-link').hidden=!(result.paymentSso||result.shortcuts?.invoiceApplicant);
  $('invoice-note').textContent=result.paymentSso?'Kelola tagihan & pembayaran':'Pengajuan tagihan';
@@ -34,6 +34,7 @@ async function verify(user){
  $('project-note').textContent=result.projectSso?'Dokumentasi proyek':'Login Project masih terpisah';
  setShortcuts(result.shortcuts);const hasWork=workCards();
  $('access-status').textContent=result.unavailable?'Akses belum dapat diperiksa. Coba kembali.':(hasWork||!$('operasional').hidden||!$('starlite').hidden)?'':'Belum ada aplikasi yang diizinkan. Hubungi administrator.';
+ if(launchHRFromLink){history.replaceState(null,'',location.pathname+location.search);launchHR();}
 }
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();loginBusy(true);msg('Memeriksa akun…');try{await login($('email').value.trim(),$('password').value);$('password').value='';$('password').type='password';$('toggle-password').textContent='Lihat';$('toggle-password').setAttribute('aria-pressed','false');msg('');}catch{msg('Tidak dapat masuk. Periksa email, password dan koneksi.','error');}finally{loginBusy(false);}});
 $('toggle-password').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('toggle-password').textContent=show?'Sembunyikan':'Lihat';$('toggle-password').setAttribute('aria-pressed',String(show));$('toggle-password').setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');});
@@ -41,7 +42,7 @@ $('reset-password').addEventListener('click',async()=>{const email=$('email');if
 $('retry-access').addEventListener('click',()=>verify(auth.currentUser));
 $('project-link').addEventListener('click',async e=>{
  if(access?.project!==true){e.preventDefault();return;}if(access?.projectSso!==true)return;e.preventDefault();if(busy)return;const user=auth.currentUser,stamp=gen;busy=true;
- $('project-feedback').textContent='Menghubungkan akun ke Project…';$('project-fallback').hidden=true;
+ $('project-feedback').textContent='';$('project-fallback').hidden=true;
  try{await openProject(user,access,{isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user)location.assign('/project/');}
  catch{if(gen===stamp){$('project-feedback').textContent='Login terpusat Project belum berhasil.';$('project-fallback').hidden=false;}}
  finally{busy=false;}
@@ -50,7 +51,7 @@ function showPair(){$('administrasi-pair-form').reset();$('administrasi-pair').h
 const financeMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Finance lain. Hubungi administrator Finance untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Finance harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Finance tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Finance biasa tetap dapat digunakan.'})[code]||'Koneksi Finance belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchFinance(credentials=null){
  if(busy||access?.financeSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('finance-pair-submit').disabled=true;
- $('finance-feedback').textContent=credentials?'Memeriksa akun Finance…':'Menghubungkan akun ke Finance…';$('finance-pair-status').textContent='';
+ $('finance-feedback').textContent=credentials?'Memeriksa akun Finance…':'';$('finance-pair-status').textContent='';
  try{await openFinance(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('finance-pair-form').reset();location.assign('/finance/');}}
  catch(e){if(gen===stamp){$('finance-feedback').textContent='';$('finance-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showPair();}else if(credentials){$('finance-pair-status').textContent=financeMessage(e.message);}else{$('finance-feedback').textContent=financeMessage(e.message);}}}
  finally{$('finance-password').value='';$('finance-pair-submit').disabled=false;busy=false;}
@@ -62,7 +63,7 @@ function showHRPair(){$('administrasi-pair-form').reset();$('administrasi-pair')
 const hrMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau HR lain. Hubungi administrator HR untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin HR harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password HR tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login HR biasa tetap dapat digunakan.'})[code]||'Koneksi HR belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchHR(credentials=null){
  if(busy||access?.hrSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('hr-pair-submit').disabled=true;
- $('hr-feedback').textContent=credentials?'Memeriksa akun HR…':'Menghubungkan akun ke HR…';$('hr-pair-status').textContent='';
+ $('hr-feedback').textContent=credentials?'Memeriksa akun HR…':'';$('hr-pair-status').textContent='';
  try{await openHR(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('hr-pair-form').reset();location.assign('/hr/');}}
  catch(e){if(gen===stamp){$('hr-feedback').textContent='';$('hr-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showHRPair();}else if(credentials){$('hr-pair-status').textContent=hrMessage(e.message);}else{$('hr-feedback').textContent=hrMessage(e.message);}}}
  finally{$('hr-password').value='';$('hr-pair-submit').disabled=false;busy=false;}
@@ -74,7 +75,7 @@ function showGudangPair(){$('administrasi-pair-form').reset();$('administrasi-pa
 const gudangMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Gudang lain. Hubungi administrator Gudang untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Gudang harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Gudang tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Gudang biasa tetap dapat digunakan.'})[code]||'Koneksi Gudang belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchGudang(credentials=null){
  if(busy||access?.gudangSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('gudang-pair-submit').disabled=true;
- $('gudang-feedback').textContent=credentials?'Memeriksa akun Gudang…':'Menghubungkan akun ke Gudang…';$('gudang-pair-status').textContent='';
+ $('gudang-feedback').textContent=credentials?'Memeriksa akun Gudang…':'';$('gudang-pair-status').textContent='';
  try{await openGudang(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('gudang-pair-form').reset();location.assign('/gudang/');}}
  catch(e){if(gen===stamp){$('gudang-feedback').textContent='';$('gudang-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showGudangPair();}else if(credentials){$('gudang-pair-status').textContent=gudangMessage(e.message);}else{$('gudang-feedback').textContent=gudangMessage(e.message);}}}
  finally{$('gudang-password').value='';$('gudang-pair-submit').disabled=false;busy=false;}
@@ -86,7 +87,7 @@ function showPaymentPair(){$('administrasi-pair-form').reset();$('administrasi-p
 const paymentMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Payment lain. Hubungi administrator Payment untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Payment harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Payment tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Payment biasa tetap dapat digunakan.'})[code]||'Koneksi Payment belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchPayment(credentials=null){
  if(busy||access?.paymentSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('payment-pair-submit').disabled=true;
- $('payment-feedback').textContent=credentials?'Memeriksa akun Payment…':'Menghubungkan akun ke Payment…';$('payment-pair-status').textContent='';
+ $('payment-feedback').textContent=credentials?'Memeriksa akun Payment…':'';$('payment-pair-status').textContent='';
  try{await openPayment(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('payment-pair-form').reset();location.assign('/invoice/');}}
  catch(e){if(gen===stamp){$('payment-feedback').textContent='';$('payment-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showPaymentPair();}else if(credentials){$('payment-pair-status').textContent=paymentMessage(e.message);}else{$('payment-feedback').textContent=paymentMessage(e.message);}}}
  finally{$('payment-password').value='';$('payment-pair-submit').disabled=false;busy=false;}
@@ -98,7 +99,7 @@ function showAdministrasiPair(){$('gudang-pair-form').reset();$('gudang-pair').h
 const administrasiMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke akun BCI atau Administrasi lain. Hubungi administrator Administrasi untuk memutus koneksi lama.',PORTAL_ACCESS_DENIED:'Akses tidak disetujui. Akun Admin Administrasi harus ditautkan oleh admin BCI yang aktif.',INVALID_CREDENTIALS:'Email atau password Administrasi tidak sesuai.',TOO_MANY_ATTEMPTS:'Terlalu banyak percobaan. Coba lagi nanti.',PORTAL_UNAVAILABLE:'Koneksi akun BCI belum tersedia. Login Administrasi biasa tetap dapat digunakan.'})[code]||'Koneksi Administrasi belum berhasil. Coba kembali atau gunakan login biasa.';
 async function launchAdministrasi(credentials=null){
  if(busy||access?.administrasiSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('administrasi-pair-submit').disabled=true;
- $('administrasi-feedback').textContent=credentials?'Memeriksa akun Administrasi…':'Menghubungkan akun ke Administrasi…';$('administrasi-pair-status').textContent='';
+ $('administrasi-feedback').textContent=credentials?'Memeriksa akun Administrasi…':'';$('administrasi-pair-status').textContent='';
  try{await openAdministrasi(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('administrasi-pair-form').reset();location.assign('/administrasi/');}}
  catch(e){if(gen===stamp){$('administrasi-feedback').textContent='';$('administrasi-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showAdministrasiPair();}else if(credentials){$('administrasi-pair-status').textContent=administrasiMessage(e.message);}else{$('administrasi-feedback').textContent=administrasiMessage(e.message);}}}
  finally{$('administrasi-password').value='';$('administrasi-pair-submit').disabled=false;busy=false;}

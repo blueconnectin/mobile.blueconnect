@@ -11,7 +11,7 @@ let gen=0,access=null,busy=false,pending=null;
 const feedback=document.createElement('p');
 feedback.className='portal-project-feedback';feedback.setAttribute('role','status');feedback.hidden=true;
 legacy[0].link.closest('nav').before(feedback);
-function showConnecting(link,label){link.setAttribute('aria-busy','true');feedback.hidden=false;feedback.dataset.state='loading';feedback.textContent='Menghubungkan akun ke '+label+'…';}
+function showConnecting(link,label){link.setAttribute('aria-busy','true');feedback.hidden=true;feedback.textContent='';}
 function endConnecting(link){link.removeAttribute('aria-busy');if(feedback.querySelector('a'))feedback.dataset.state='error';}
 observe(user=>{
  gen++;access=null;pending=null;feedback.hidden=true;
@@ -38,7 +38,7 @@ for(const item of legacy){
    if(isCurrent()){
     if(key!=='project'&&error.message==='PORTAL_LINK_REQUIRED'){location.assign('/account.html#'+key);return;}
     const fallback=document.createElement('a');fallback.href=link.getAttribute('href');fallback.textContent='Gunakan login '+label+' biasa';
-    feedback.replaceChildren('Login terpusat belum berhasil. ',fallback);
+    feedback.hidden=false;feedback.replaceChildren('Login terpusat belum berhasil. ',fallback);
    }
   } finally {busy=false;endConnecting(link);}
  });

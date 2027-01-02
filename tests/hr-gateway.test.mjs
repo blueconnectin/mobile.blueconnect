@@ -16,3 +16,12 @@ test('only fingerprinted static HR assets from credential-free upstream are cach
   const r=await hrGateway(new Request(base+'/hr'+path),async()=>new Response('asset',{status,headers}));assert.equal(r.headers.get('Cache-Control'),'no-store');
  }
 });
+
+test('only compatible HR markup with native cookie hides login pending the authenticated startup check',async()=>{
+ const html='<section id="login-view" data-portal-session-ready="true" class="login-shell"></section><main id="hr-app" hidden></main>';
+ const upstream=async()=>new Response(html,{headers:{'Content-Type':'text/html'}});
+ const anon=await hrGateway(new Request(base+'/hr/'),upstream);assert.match(await anon.text(),/<section id="login-view"/);
+ const session=await hrGateway(new Request(base+'/hr/',{headers:{Cookie:'__Secure-mobile_hr_session='+'a'.repeat(64)}}),upstream);
+ assert.match(await session.text(),/<section hidden id="login-view"/);assert.equal(session.headers.get('Cache-Control'),'no-store');
+ const old=await hrGateway(new Request(base+'/hr/',{headers:{Cookie:'__Secure-mobile_hr_session='+'a'.repeat(64)}}),async()=>new Response('<section id="login-view" class="login-shell"></section><div id="hr-app"></div>',{headers:{'Content-Type':'text/html'}}));assert.match(await old.text(),/<section id="login-view"/);
+});
