@@ -22,19 +22,21 @@ async function verify(user){
  const result=await centralAccess(user);
  if(current!==gen||auth.currentUser!==user)return;
  $('account').removeAttribute('aria-busy');$('retry-access').disabled=false;access=result;$('management-link').hidden=!result.management;$('admin-link').hidden=!result.admin;$('project-link').hidden=!result.project;
- $('finance-link').hidden=!result.financeSso;if(result.financeSso&&location.hash==='#finance')showPair();
- $('hr-link').hidden=!result.hrSso;const launchHRFromLink=result.hrSso&&location.hash==='#hr';
- $('gudang-link').hidden=!result.gudangSso;if(result.gudangSso&&location.hash==='#gudang')showGudangPair();
+ $('finance-link').hidden=!result.financeSso;
+ $('hr-link').hidden=!result.hrSso;
+ $('gudang-link').hidden=!result.gudangSso;
  $('payment-link').hidden=!(result.paymentSso||result.shortcuts?.invoiceApplicant);
  $('invoice-note').textContent=result.paymentSso?'Kelola tagihan & pembayaran':'Pengajuan tagihan';
- if(result.paymentSso&&location.hash==='#payment')showPaymentPair();
+ 
  $('administrasi-link').hidden=!(result.administrasiSso||result.shortcuts?.administrasiPublic);
  $('administrasi-note').textContent=result.administrasiSso?'Administrasi internal':'Layanan & pengajuan';
- if(result.administrasiSso&&location.hash==='#administrasi')showAdministrasiPair();
+ 
  $('project-note').textContent=result.projectSso?'Dokumentasi proyek':'Login Project masih terpisah';
  setShortcuts(result.shortcuts);const hasWork=workCards();
  $('access-status').textContent=result.unavailable?'Akses belum dapat diperiksa. Coba kembali.':(hasWork||!$('operasional').hidden||!$('starlite').hidden)?'':'Belum ada aplikasi yang diizinkan. Hubungi administrator.';
- if(launchHRFromLink){history.replaceState(null,'',location.pathname+location.search);launchHR();}
+ // Direct BCI links use an ordinary verified launch before showing any one-time pairing form.
+ const choices={finance:launchFinance,hr:launchHR,gudang:launchGudang,payment:launchPayment,administrasi:launchAdministrasi};const target=location.hash.slice(1);
+ if(Object.hasOwn(choices,target)&&result[target+'Sso']===true){history.replaceState(null,'',location.pathname+location.search);choices[target]();}
 }
 $('login-form').addEventListener('submit',async e=>{e.preventDefault();loginBusy(true);msg('Memeriksa akun…');try{await login($('email').value.trim(),$('password').value);$('password').value='';$('password').type='password';$('toggle-password').textContent='Lihat';$('toggle-password').setAttribute('aria-pressed','false');msg('');}catch{msg('Tidak dapat masuk. Periksa email, password dan koneksi.','error');}finally{loginBusy(false);}});
 $('toggle-password').addEventListener('click',()=>{const show=$('password').type==='password';$('password').type=show?'text':'password';$('toggle-password').textContent=show?'Sembunyikan':'Lihat';$('toggle-password').setAttribute('aria-pressed',String(show));$('toggle-password').setAttribute('aria-label',show?'Sembunyikan password':'Tampilkan password');});
@@ -100,7 +102,7 @@ const administrasiMessage=code=>({PORTAL_LINK_CONFLICT:'Akun sudah terhubung ke 
 async function launchAdministrasi(credentials=null){
  if(busy||access?.administrasiSso!==true)return;const user=auth.currentUser,stamp=gen;busy=true;$('administrasi-pair-submit').disabled=true;
  $('administrasi-feedback').textContent=credentials?'Memeriksa akun Administrasi…':'';$('administrasi-pair-status').textContent='';
- try{await openAdministrasi(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('administrasi-pair-form').reset();location.assign('/administrasi/');}}
+ try{await openAdministrasi(user,access,{credentials,isCurrent:()=>gen===stamp&&auth.currentUser===user});if(gen===stamp&&auth.currentUser===user){$('administrasi-pair-form').reset();location.assign('/administrasi/?bci=internal');}}
  catch(e){if(gen===stamp){$('administrasi-feedback').textContent='';$('administrasi-fallback').hidden=false;if(e.message==='PORTAL_LINK_REQUIRED'){showAdministrasiPair();}else if(credentials){$('administrasi-pair-status').textContent=administrasiMessage(e.message);}else{$('administrasi-feedback').textContent=administrasiMessage(e.message);}}}
  finally{$('administrasi-password').value='';$('administrasi-pair-submit').disabled=false;busy=false;}
 }
