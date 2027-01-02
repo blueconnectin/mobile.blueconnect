@@ -14,9 +14,13 @@ export function hrResponseCookie(raw){
  const age=String(raw).match(/;\s*Max-Age=(-?\d+)/i)?.[1]||'28800';return COOKIE+'='+match[1]+'; Path=/hr/; HttpOnly; Secure; SameSite=Lax; Max-Age='+age;
 }
 function error(message,status){return Response.json({error:message},{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});}
-export function rewriteHR(text,path){
+export function rewriteHR(text,path,hasSession=false){
  text=applyAppBranding(text,'hr');
- if(path==='/'||path==='/index.html')return text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
+ if(path==='/'||path==='/index.html'){
+  text=text.replace('href="manifest.webmanifest"','href="/manifest.webmanifest"');
+  if(hasSession)text=text.replace('<section id="login-view" data-portal-session-ready="true"','<section hidden id="login-view" data-portal-session-ready="true"');
+  return text;
+ }
  return text;
 }
 function unavailablePage(){return new Response('<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blueconnect HR</title><body><main style="max-width:440px;margin:15vh auto;padding:24px;font:16px/1.7 Arial;color:#642d10"><h1>Kepegawaian</h1><p>Aplikasi belum dapat dibuka. Hubungi administrator atau coba beberapa saat lagi.</p><a href="/" style="color:#b65c1a">Kembali ke BCI Mobile</a></main></body></html>',{status:503,headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':CSP}});}
@@ -52,7 +56,7 @@ export async function hrGateway(request,fetchUpstream=fetch){
  // Only explicitly fingerprinted, credential-free, successful presentation assets may be reused.
  if(versionedAsset&&response.status===200&&staticTypes[path].test(type)&&!cookies.some(Boolean)&&/\bmax-age=300\b/.test(response.headers.get('Cache-Control')||'')&& !/\b(?:no-store|no-cache|private)\b/i.test(response.headers.get('Cache-Control')||''))output.set('Cache-Control','private, max-age=300, must-revalidate');
  let result=request.method==='HEAD'?null:response.body;
- if(request.method!=='HEAD'&&(type.includes('text/html')||path==='/app.js')){const text=await response.text();if((path==='/'||path==='/index.html')&&(!response.ok||!text.includes('id="hr-app"')))return unavailablePage();result=rewriteHR(text,path);}
+ if(request.method!=='HEAD'&&(type.includes('text/html')||path==='/app.js')){const text=await response.text();if((path==='/'||path==='/index.html')&&(!response.ok||!text.includes('id="hr-app"')))return unavailablePage();result=rewriteHR(text,path,Boolean(cookie));}
  return new Response(result,{status:response.status,headers:output});
 }
 
